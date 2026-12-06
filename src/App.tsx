@@ -670,7 +670,7 @@ export default function App() {
       await batch.commit();
     } catch (error) {
       const baseMsg = error instanceof Error ? error.message : String(error);
-      const diag = `mode=${profileExistsClean ? 'update' : 'create'};compat=${Object.keys(cleanCompatibility || {}).join(',') || 'none'};p1=${cleanProfileData.photoUrl.slice(0, 24)}(${cleanProfileData.photoUrl.length});p2=${cleanProfileData.photoUrl2.slice(0, 24)}(${cleanProfileData.photoUrl2.length});reset=${legacyResetReason}`;
+      const diag = `mode=${profileExistsClean ? 'update' : 'create'};compat=${Object.keys(cleanCompatibility || {}).join(',') || 'none'};p1=${cleanProfileData.photoUrl.slice(0, 24)}(${cleanProfileData.photoUrl.length});p2=${cleanProfileData.photoUrl2.slice(0, 24)}(${cleanProfileData.photoUrl2.length});lens=${cleanProfileData.fullName.length}/${cleanProfileData.height.length}/${cleanProfileData.city.length}/${cleanProfileData.hometown.length}/${cleanProfileData.profession.length}/${cleanProfileData.education.length}/${cleanProfileData.community.length}/${cleanProfileData.bio.length};age=${cleanProfileData.age};waOk=${/^\+?[1-9][0-9]{7,18}$/.test(whatsappNumber)};reset=${legacyResetReason}`;
       handleFirestoreError(new Error(`${baseMsg} [${diag}]`), OperationType.WRITE, `profiles/${user.uid}`);
     }
   };
@@ -1150,29 +1150,46 @@ export default function App() {
                     <label htmlFor="min-age" className="font-medium shrink-0">
                       {t('ageLabel')}
                     </label>
-                    <input
+                    <select
                       id="min-age"
-                      type="number"
-                      min={21}
-                      max={69}
+                      aria-label="Minimum age"
                       value={filters.minAge}
-                      onChange={(e) =>
-                        setFilters((f) => ({ ...f, minAge: Number(e.target.value) || 21 }))
-                      }
-                      className="w-14 min-h-[38px] rounded-lg border border-black/10 bg-[#FBFBFD] px-2 text-center tabular-nums"
-                    />
+                      onChange={(e) => {
+                        const nextMin = Number(e.target.value);
+                        setFilters((f) => ({
+                          ...f,
+                          minAge: nextMin,
+                          maxAge: Math.max(nextMin, f.maxAge),
+                        }));
+                      }}
+                      className="min-h-[38px] rounded-lg border border-black/10 bg-[#FBFBFD] px-2 text-xs text-[#1D1D1F] tabular-nums"
+                    >
+                      {Array.from({ length: 50 }, (_, idx) => 21 + idx).map((a) => (
+                        <option key={a} value={a}>
+                          {a}
+                        </option>
+                      ))}
+                    </select>
                     <span>–</span>
-                    <input
+                    <select
                       aria-label="Maximum age"
-                      type="number"
-                      min={22}
-                      max={70}
                       value={filters.maxAge}
-                      onChange={(e) =>
-                        setFilters((f) => ({ ...f, maxAge: Number(e.target.value) || 45 }))
-                      }
-                      className="w-14 min-h-[38px] rounded-lg border border-black/10 bg-[#FBFBFD] px-2 text-center tabular-nums"
-                    />
+                      onChange={(e) => {
+                        const nextMax = Number(e.target.value);
+                        setFilters((f) => ({
+                          ...f,
+                          maxAge: nextMax,
+                          minAge: Math.min(f.minAge, nextMax),
+                        }));
+                      }}
+                      className="min-h-[38px] rounded-lg border border-black/10 bg-[#FBFBFD] px-2 text-xs text-[#1D1D1F] tabular-nums"
+                    >
+                      {Array.from({ length: 50 }, (_, idx) => 21 + idx).map((a) => (
+                        <option key={a} value={a} disabled={a < filters.minAge}>
+                          {a}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   <select

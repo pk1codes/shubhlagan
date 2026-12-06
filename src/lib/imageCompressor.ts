@@ -106,7 +106,7 @@ async function decodeToImageElement(file: File, kind: ImageKind): Promise<HTMLIm
       return await loadImageElement(file);
     } catch {
       throw new Error(
-        'Could not find a readable JPEG preview inside this DNG file. Please export it as JPG or PNG and upload again.'
+        'Could not open this photo format. Please save it as a standard photo (JPG/PNG) and upload again.'
       );
     }
   }
@@ -127,7 +127,7 @@ async function decodeToImageElement(file: File, kind: ImageKind): Promise<HTMLIm
         return await loadImageElement(jpegBlob);
       } catch {
         throw new Error(
-          'Could not decode this HEIC/HEIF photo in your browser. Please try saving or exporting it as JPG or PNG.'
+          'Could not open this photo on your device. Please save a copy as JPG or PNG and try again.'
         );
       }
     }
@@ -138,10 +138,10 @@ async function decodeToImageElement(file: File, kind: ImageKind): Promise<HTMLIm
   } catch {
     if (kind === 'avif') {
       throw new Error(
-        'This browser version cannot decode AVIF images natively. Please try uploading a JPG or PNG photo.'
+        'This device cannot open this photo format. Please save a copy as JPG or PNG and upload again.'
       );
     }
-    throw new Error('Could not read the selected image file. Please try another JPG, PNG, or WebP photo.');
+    throw new Error('Could not open the selected photo. Please try choosing another clear photo.');
   }
 }
 
@@ -155,16 +155,12 @@ function estimateBase64Bytes(dataUrl: string): number {
 export async function compressPortraitFile(file: File): Promise<CompressedPortraitResult> {
   const kind = await classifyImageFile(file);
   if (kind === 'unsupported') {
-    throw new Error('Please choose a valid photo (JPG, PNG, WebP, AVIF, HEIC/HEIF, or DNG).');
+    throw new Error('Please choose a valid photo from your gallery.');
   }
 
   const maxBytes = kind === 'dng' ? DNG_MAX_BYTES : STANDARD_MAX_BYTES;
   if (file.size > maxBytes) {
-    throw new Error(
-      kind === 'dng'
-        ? 'DNG file is larger than 80 MB. Please select a smaller file.'
-        : 'Image is larger than 25 MB. Please select a smaller photo.'
-    );
+    throw new Error('This photo is too large. Please choose a smaller photo.');
   }
 
   const img = await decodeToImageElement(file, kind);
@@ -172,7 +168,7 @@ export async function compressPortraitFile(file: File): Promise<CompressedPortra
   const srcHeight = img.naturalHeight || img.height;
 
   if (!srcWidth || !srcHeight) {
-    throw new Error('Selected image has invalid dimensions.');
+    throw new Error('Could not read this photo. Please choose another photo.');
   }
 
   // Center-crop to 3:4 portrait aspect ratio for clean profile card framing
@@ -203,7 +199,7 @@ export async function compressPortraitFile(file: File): Promise<CompressedPortra
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) {
-    throw new Error('Browser canvas is unavailable for image compression.');
+    throw new Error('Could not prepare this photo on your device. Please try again.');
   }
 
   for (const [targetW, targetH] of dimensionSteps) {
@@ -232,7 +228,7 @@ export async function compressPortraitFile(file: File): Promise<CompressedPortra
     }
   }
 
-  throw new Error('Could not compress photo enough. Please try a simpler or smaller portrait.');
+  throw new Error('Could not prepare this photo. Please try a clearer or smaller portrait.');
 }
 
 export function formatKilobytes(bytes: number): string {

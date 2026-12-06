@@ -1,6 +1,6 @@
 {
-  "summary": "Simple zero-panel Developer Kill Switch inside Profile Detail Sheet for punam.kapoor@gmail.com, backed by server-enforced Firestore rules, immutable moderation audit logs, and closed-loop poster guidance with 24-hour appeal.",
-  "updatedAt": "2026-12-06T09:16:00.464602042Z",
+  "summary": "UX and copy refinement plan for Shubh Lagan: tactile +/- steppers for Age and Annual Income (5L steps), a centimetre-annotated Height dropdown, India (+91) defaulted WhatsApp input with an NRI country-code selector, Firestore schema/rules alignment for 5L income tiers, and full removal of technical/developer jargon across all screens in all 13 languages.",
+  "updatedAt": "2026-12-06T13:32:13.252704501Z",
   "requestFeedback": true,
   "userFacing": true
 }

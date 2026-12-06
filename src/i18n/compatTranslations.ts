@@ -17,9 +17,9 @@ export const enCompat = {
   astroPrefOpen: 'Open / Not Applicable',
   astroOpenHint:
     'Horoscope matching will be marked Open / Optional so it never lowers your compatibility score.',
-  astroBirthHelperTitle: 'Quick Birth Auto-Lookup (Private & Local)',
+  astroBirthHelperTitle: 'Find Nakshatra & Rashi from Birth Date',
   astroBirthHelperDesc:
-    'Computed on your device only. Your exact birth date, time & place are never uploaded.',
+    'Optional helper to fill your Nakshatra & Rashi. Your birth date, time & place are never saved.',
   astroBirthDate: 'Birth Date',
   astroBirthTime: 'Birth Time (Optional)',
   astroCalcBtn: 'Detect Rashi & Nakshatra',
@@ -214,9 +214,9 @@ const hiCompat: CompatDict = {
   astroPrefOpen: 'खुला / लागू नहीं',
   astroOpenHint:
     'कुंडली मिलान खुला / वैकल्पिक माना जाएगा ताकि आपके अनुकूलता स्कोर पर असर न पड़े।',
-  astroBirthHelperTitle: 'त्वरित जन्म विवरण खोज (निजी और स्थानीय)',
+  astroBirthHelperTitle: 'जन्म विवरण से राशि व नक्षत्र खोजें',
   astroBirthHelperDesc:
-    'केवल आपके डिवाइस पर गणना होती है। जन्म तिथि, समय या स्थान अपलोड नहीं होते।',
+    'राशि और नक्षत्र भरने के लिए वैकल्पिक सहायता। आपकी जन्म तिथि, समय या स्थान सहेजे नहीं जाते।',
   astroBirthDate: 'जन्म तिथि',
   astroBirthTime: 'जन्म समय (वैकल्पिक)',
   astroCalcBtn: 'राशि व नक्षत्र जानें',

@@ -39,7 +39,9 @@ export function buildBiodataShareText(
     `${profile.religion} · ${profile.motherTongue}${profile.community ? ` (${profile.community})` : ''}`,
     `Marital Status: ${profile.maritalStatus} · Diet: ${profile.diet}`,
     `Education & Career: ${profile.profession} · ${profile.education}`,
-    profile.annualIncome !== 'Prefer not to say' ? `Income Bracket: ${profile.annualIncome}` : '',
+    profile.annualIncome !== 'Prefer not to say'
+      ? `Annual Income: ${profile.annualIncome.replace(/\s*LPA\+?/, (m) => (m.includes('+') ? ' Lakhs+ / yr' : ' Lakhs / yr'))}`
+      : '',
     `Profile Managed By: ${profile.managedBy} · Timeline: ${profile.intent}`,
     profile.bio ? `About: ${profile.bio}` : '',
     `View & connect on ${brandName}: ${typeof window !== 'undefined' ? window.location.origin : ''}`,

@@ -23,17 +23,6 @@ export interface SortContext {
   flaggedStates: Record<string, ModerationState>;
 }
 
-const SALARY_RANK: Record<AnnualIncomeOption, number> = {
-  '₹50 LPA+': 7,
-  '₹35–50 LPA': 6,
-  '₹20–35 LPA': 5,
-  '₹10–20 LPA': 4,
-  '₹5–10 LPA': 3,
-  'Under ₹5 LPA': 2,
-  'Homemaker / Studying': 1,
-  'Prefer not to say': 0,
-};
-
 const TIMELINE_RANK: Record<MarriageIntent, number> = {
   'Marrying within 6 months': 3,
   'Marrying within 1 year': 2,
@@ -62,7 +51,18 @@ export function getProfileTimestampMs(profile: MarriageProfile): number {
 }
 
 export function getSalaryRank(income: AnnualIncomeOption): number {
-  return SALARY_RANK[income] ?? 0;
+  if (!income || income === 'Prefer not to say') return 0;
+  if (income === 'Homemaker / Studying') return 1;
+  if (income === 'Under ₹5 LPA') return 4;
+  if (income === '₹1 Cr+') return 110;
+  if (income === '₹50 LPA+') return 55;
+  const rangeMatch = income.match(/(\d+)\s*[–-]\s*(\d+)/);
+  if (rangeMatch) {
+    const low = Number(rangeMatch[1]);
+    const high = Number(rangeMatch[2]);
+    return (low + high) / 2;
+  }
+  return 0;
 }
 
 export function getTimelineRank(intent: MarriageIntent): number {

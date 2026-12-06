@@ -1,10 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { AlertTriangle, Camera, CheckCircle2, Lock, MessageCircle, RefreshCw, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
+import { AlertTriangle, Camera, CheckCircle2, Lock, MessageCircle, Minus, Plus, RefreshCw, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { formatModerationCategory, screenProfileFields } from '../lib/contentSafety';
-import { clampString, isValidWhatsAppNumber, sanitizeWhatsAppInput } from '../lib/firebase';
-import { compressPortraitFile, formatKilobytes } from '../lib/imageCompressor';
+import { clampString, isValidWhatsAppNumber } from '../lib/firebase';
+import { compressPortraitFile } from '../lib/imageCompressor';
+import {
+  ALL_VALID_INCOMES,
+  assembleE164Phone,
+  cleanLocalPhoneInput,
+  COUNTRY_DIAL_CODES,
+  HEIGHT_OPTIONS,
+  normalizeHeightOption,
+  SALARY_STEPS_5L,
+  splitPhoneWithCountryCode,
+  stepSalary5L,
+} from '../lib/profileOptions';
 import { sanitizeCompatibility } from '../lib/compatibility';
 import { consumeRateLimit, isAllowedUploadPhotoUrl, sanitizePlainText } from '../lib/security';
 import { buildBiodataShareText, buildShareWhatsappUrl } from '../lib/whatsapp';
@@ -69,16 +80,6 @@ const LANGUAGE_OPTIONS: MotherTongueOption[] = [
 const MARITAL_OPTIONS: MaritalStatusOption[] = ['Never Married', 'Divorced', 'Widowed'];
 const MANAGED_BY_OPTIONS: ManagedByOption[] = ['Self', 'Parents', 'Sibling', 'Relative'];
 const DIET_OPTIONS: DietOption[] = ['Vegetarian', 'Non-Vegetarian', 'Eggetarian', 'Jain'];
-const INCOME_OPTIONS: AnnualIncomeOption[] = [
-  'Prefer not to say',
-  'Under ₹5 LPA',
-  '₹5–10 LPA',
-  '₹10–20 LPA',
-  '₹20–35 LPA',
-  '₹35–50 LPA',
-  '₹50 LPA+',
-  'Homemaker / Studying',
-];
 const INTENT_OPTIONS: MarriageIntent[] = [
   'Marrying within 6 months',
   'Marrying within 1 year',
@@ -114,14 +115,14 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
   const [bio, setBio] = useState('');
   const [photoUrl, setPhotoUrl] = useState('');
   const [photoUrl2, setPhotoUrl2] = useState('');
-  const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [whatsappDialCode, setWhatsappDialCode] = useState('+91');
+  const [whatsappLocal, setWhatsappLocal] = useState('');
   const [isPublished, setIsPublished] = useState(true);
   const [compatibility, setCompatibility] = useState<ProfileCompatibility>({});
 
   const [saving, setSaving] = useState(false);
   const [appealing, setAppealing] = useState(false);
   const [compressingSlot, setCompressingSlot] = useState<1 | 2 | null>(null);
-  const [compressionInfo, setCompressionInfo] = useState<{ slot1?: string; slot2?: string }>({});
   const [savedNotice, setSavedNotice] = useState(false);
   const [errorText, setErrorText] = useState('');
   const [botTrap, setBotTrap] = useState('');
@@ -132,12 +133,12 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
       setFullName(myProfile.fullName || '');
       setGender(myProfile.gender === 'Groom' ? 'Groom' : 'Bride');
       setAge(Number.isFinite(myProfile.age) ? Math.min(70, Math.max(21, Math.round(myProfile.age))) : 27);
-      setHeight(myProfile.height || "5'6\"");
+      setHeight(normalizeHeightOption(myProfile.height));
       setCity(myProfile.city || '');
       setHometown(myProfile.hometown || myProfile.city || '');
       setProfession(myProfile.profession || '');
       setEducation(myProfile.education || '');
-      setAnnualIncome(INCOME_OPTIONS.includes(myProfile.annualIncome) ? myProfile.annualIncome : 'Prefer not to say');
+      setAnnualIncome(ALL_VALID_INCOMES.includes(myProfile.annualIncome) ? myProfile.annualIncome : 'Prefer not to say');
       setReligion(RELIGION_OPTIONS.includes(myProfile.religion) ? myProfile.religion : 'Hindu');
       setMotherTongue(LANGUAGE_OPTIONS.includes(myProfile.motherTongue) ? myProfile.motherTongue : 'Hindi');
       setCommunity(myProfile.community || '');
@@ -157,7 +158,9 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
       }
     }
     if (myWhatsapp) {
-      setWhatsappNumber(myWhatsapp);
+      const parsed = splitPhoneWithCountryCode(myWhatsapp);
+      setWhatsappDialCode(parsed.dialCode);
+      setWhatsappLocal(parsed.localNumber);
     }
   }, [myProfile, myWhatsapp, user]);
 
@@ -175,8 +178,12 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
       return;
     }
 
-    const cleanedPhone = sanitizeWhatsAppInput(whatsappNumber);
-    if (!isValidWhatsAppNumber(cleanedPhone)) {
+    const cleanedPhone = assembleE164Phone(whatsappDialCode, whatsappLocal);
+    const localDigits = cleanLocalPhoneInput(whatsappLocal, whatsappDialCode);
+    if (
+      !isValidWhatsAppNumber(cleanedPhone) ||
+      (whatsappDialCode === '+91' && localDigits.length !== 10)
+    ) {
       setErrorText(t('errInvalidWhatsapp'));
       return;
     }
@@ -198,7 +205,7 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
     const cleanBio = sanitizePlainText(bio, 400);
 
     if (cleanHeight.length < 2) {
-      setErrorText('Please enter your height (at least 2 characters, e.g. 5\'6").');
+      setErrorText(t('errHeightRequired'));
       return;
     }
     if (cleanCity.length < 2 || cleanHometown.length < 2) {
@@ -289,13 +296,10 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
     setCompressingSlot(slot);
     try {
       const result = await compressPortraitFile(file);
-      const summary = `${formatKilobytes(result.originalBytes)} → ${formatKilobytes(result.compressedBytes)}`;
       if (slot === 1) {
         setPhotoUrl(result.dataUrl);
-        setCompressionInfo((prev) => ({ ...prev, slot1: summary }));
       } else {
         setPhotoUrl2(result.dataUrl);
-        setCompressionInfo((prev) => ({ ...prev, slot2: summary }));
       }
     } catch (err) {
       setErrorText(err instanceof Error ? err.message : t('errPhotoCompress'));
@@ -303,6 +307,10 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
       setCompressingSlot(null);
     }
   };
+
+  const activeCountry =
+    COUNTRY_DIAL_CODES.find((c) => c.code === whatsappDialCode) || COUNTRY_DIAL_CODES[0];
+  const hasCustomHeight = Boolean(height) && !HEIGHT_OPTIONS.some((h) => h.value === height);
 
   const previewProfile: MarriageProfile = {
     uid: user?.uid || 'preview',
@@ -325,7 +333,7 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
     bio,
     photoUrl,
     photoUrl2,
-    whatsappEnabled: !!whatsappNumber,
+    whatsappEnabled: Boolean(whatsappLocal.trim()),
     isPublished,
     isVerified: !!user?.emailVerified,
     compatibility: sanitizeCompatibility(compatibility),
@@ -539,37 +547,56 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="bio-age" className="block text-xs font-medium text-[#424245] mb-1.5">
+                <span id="bio-age-label" className="block text-xs font-medium text-[#424245] mb-1.5">
                   {t('labelAgeRange')}
-                </label>
-                <input
-                  id="bio-age"
-                  type="number"
-                  required
-                  min={21}
-                  max={70}
-                  value={age}
-                  onChange={(e) => setAge(Number(e.target.value))}
-                  className="w-full min-h-[44px] rounded-xl border border-black/10 bg-[#FBFBFD] px-3.5 text-sm text-[#1D1D1F] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#C81E4A]/30 focus:border-[#C81E4A]"
-                />
+                </span>
+                <div
+                  role="group"
+                  aria-labelledby="bio-age-label"
+                  className="w-full min-h-[44px] rounded-xl border border-black/10 bg-[#FBFBFD] flex items-center justify-between overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    disabled={age <= 21}
+                    onClick={() => setAge((prev) => Math.max(21, prev - 1))}
+                    aria-label="Decrease age"
+                    className="w-11 min-h-[44px] flex items-center justify-center text-[#1D1D1F] hover:bg-[#F2F2F7] active:bg-[#E5E5EA] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <span className="flex-1 text-center text-sm font-medium text-[#1D1D1F] tabular-nums whitespace-nowrap px-2">
+                    {age} {t('yrsLabel')}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={age >= 70}
+                    onClick={() => setAge((prev) => Math.min(70, prev + 1))}
+                    aria-label="Increase age"
+                    className="w-11 min-h-[44px] flex items-center justify-center text-[#1D1D1F] hover:bg-[#F2F2F7] active:bg-[#E5E5EA] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
               <div>
                 <label htmlFor="bio-height" className="block text-xs font-medium text-[#424245] mb-1.5">
                   {t('labelHeight')}
                 </label>
-                <input
+                <select
                   id="bio-height"
-                  type="text"
-                  required
-                  minLength={2}
-                  maxLength={16}
                   value={height}
                   onChange={(e) => setHeight(e.target.value)}
-                  placeholder="5'7&quot;"
-                  className="w-full min-h-[44px] rounded-xl border border-black/10 bg-[#FBFBFD] px-3.5 text-sm text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#C81E4A]/30 focus:border-[#C81E4A]"
-                />
+                  className="w-full min-h-[44px] rounded-xl border border-black/10 bg-[#FBFBFD] px-3 text-sm text-[#1D1D1F] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#C81E4A]/30 focus:border-[#C81E4A]"
+                >
+                  {hasCustomHeight && <option value={height}>{height}</option>}
+                  {HEIGHT_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
@@ -732,21 +759,67 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
             </div>
 
             <div>
-              <label htmlFor="bio-income" className="block text-xs font-medium text-[#424245] mb-1.5">
-                {t('labelIncomeBracket')}
-              </label>
-              <select
-                id="bio-income"
-                value={annualIncome}
-                onChange={(e) => setAnnualIncome(e.target.value as AnnualIncomeOption)}
-                className="w-full min-h-[44px] rounded-xl border border-black/10 bg-[#FBFBFD] px-3.5 text-sm text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#C81E4A]/30 focus:border-[#C81E4A]"
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span id="bio-income-label" className="text-xs font-medium text-[#424245]">
+                  {t('labelIncomeBracket')}
+                </span>
+                <div className="flex items-center gap-2.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setAnnualIncome('Prefer not to say')}
+                    className={`cursor-pointer whitespace-nowrap transition-colors ${
+                      annualIncome === 'Prefer not to say'
+                        ? 'font-semibold text-[#C81E4A]'
+                        : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                    }`}
+                  >
+                    {localizeOption('Prefer not to say')}
+                  </button>
+                  <span aria-hidden="true" className="text-[#D1D1D6]">·</span>
+                  <button
+                    type="button"
+                    onClick={() => setAnnualIncome('Homemaker / Studying')}
+                    className={`cursor-pointer whitespace-nowrap transition-colors ${
+                      annualIncome === 'Homemaker / Studying'
+                        ? 'font-semibold text-[#C81E4A]'
+                        : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                    }`}
+                  >
+                    {localizeOption('Homemaker / Studying')}
+                  </button>
+                </div>
+              </div>
+              <div
+                role="group"
+                aria-labelledby="bio-income-label"
+                className="w-full min-h-[44px] rounded-xl border border-black/10 bg-[#FBFBFD] flex items-center justify-between overflow-hidden"
               >
-                {INCOME_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {localizeOption(opt)}
-                  </option>
-                ))}
-              </select>
+                <button
+                  type="button"
+                  disabled={annualIncome === SALARY_STEPS_5L[0]}
+                  onClick={() => setAnnualIncome((prev) => stepSalary5L(prev, -1))}
+                  aria-label="Decrease annual salary by 5 Lakhs"
+                  className="w-11 min-h-[44px] flex items-center justify-center text-[#1D1D1F] hover:bg-[#F2F2F7] active:bg-[#E5E5EA] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
+                >
+                  <Minus className="w-4 h-4" />
+                </button>
+                <span
+                  className={`flex-1 text-center text-sm font-medium tabular-nums truncate px-2 ${
+                    annualIncome === 'Prefer not to say' ? 'text-[#6E6E73]' : 'text-[#1D1D1F]'
+                  }`}
+                >
+                  {localizeOption(annualIncome)}
+                </span>
+                <button
+                  type="button"
+                  disabled={annualIncome === SALARY_STEPS_5L[SALARY_STEPS_5L.length - 1]}
+                  onClick={() => setAnnualIncome((prev) => stepSalary5L(prev, 1))}
+                  aria-label="Increase annual salary by 5 Lakhs"
+                  className="w-11 min-h-[44px] flex items-center justify-center text-[#1D1D1F] hover:bg-[#F2F2F7] active:bg-[#E5E5EA] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div>
@@ -792,16 +865,32 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
               </label>
               <span className="text-[11px] text-[#6E6E73]">{t('hiddenUntilAccept')}</span>
             </div>
-            <input
-              id="bio-whatsapp"
-              type="tel"
-              required
-              maxLength={20}
-              value={whatsappNumber}
-              onChange={(e) => setWhatsappNumber(e.target.value)}
-              placeholder="+919876543210"
-              className="w-full min-h-[44px] rounded-xl border border-black/10 bg-white px-3.5 text-sm text-[#1D1D1F] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#15803D]/30 focus:border-[#15803D]"
-            />
+            <div className="flex items-stretch gap-2">
+              <select
+                id="bio-whatsapp-code"
+                aria-label={t('labelCountryCode')}
+                value={whatsappDialCode}
+                onChange={(e) => setWhatsappDialCode(e.target.value)}
+                className="w-36 sm:w-44 shrink-0 min-h-[44px] rounded-xl border border-black/10 bg-white px-2.5 text-xs sm:text-sm font-medium text-[#1D1D1F] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#15803D]/30 focus:border-[#15803D]"
+              >
+                {COUNTRY_DIAL_CODES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.optionLabel}
+                  </option>
+                ))}
+              </select>
+              <input
+                id="bio-whatsapp"
+                type="tel"
+                inputMode="numeric"
+                required
+                maxLength={15}
+                value={whatsappLocal}
+                onChange={(e) => setWhatsappLocal(cleanLocalPhoneInput(e.target.value, whatsappDialCode))}
+                placeholder={activeCountry.placeholder}
+                className="flex-1 min-w-0 min-h-[44px] rounded-xl border border-black/10 bg-white px-3.5 text-sm text-[#1D1D1F] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#15803D]/30 focus:border-[#15803D]"
+              />
+            </div>
           </div>
 
           <div>
@@ -822,7 +911,7 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
             />
           </div>
 
-          {/* 2-Photo Portrait Uploader with In-Browser Compression */}
+          {/* 2-Photo Portrait Uploader */}
           <div className="space-y-3">
             <div>
               <p className="text-xs font-semibold text-[#1D1D1F]">
@@ -840,14 +929,12 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
                   label: t('photo1Label'),
                   value: photoUrl,
                   setter: setPhotoUrl,
-                  info: compressionInfo.slot1,
                 },
                 {
                   slot: 2 as const,
                   label: t('photo2Label'),
                   value: photoUrl2,
                   setter: setPhotoUrl2,
-                  info: compressionInfo.slot2,
                 },
               ]).map((item) => (
                 <div
@@ -894,13 +981,7 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
                         {item.value && (
                           <button
                             type="button"
-                            onClick={() => {
-                              item.setter('');
-                              setCompressionInfo((prev) => ({
-                                ...prev,
-                                [item.slot === 1 ? 'slot1' : 'slot2']: undefined,
-                              }));
-                            }}
+                            onClick={() => item.setter('')}
                             aria-label={`${t('declineBtn')} ${item.label}`}
                             className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border border-black/10 bg-white text-[#6E6E73] hover:text-[#C81E4A] transition-colors cursor-pointer"
                           >
@@ -908,11 +989,6 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
                           </button>
                         )}
                       </div>
-                      {item.info && (
-                        <p className="text-[11px] font-medium text-[#15803D] tabular-nums">
-                          {item.info}
-                        </p>
-                      )}
                     </div>
                   </div>
                 </div>

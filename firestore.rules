@@ -43,6 +43,24 @@ service cloud.firestore {
       return phone is string && phone.size() >= 8 && phone.size() <= 20 && phone.matches('^\\+?[1-9][0-9]{7,18}$');
     }
 
+    function hasValidDataImageParts(url) {
+      let parts = url.split(',');
+      return parts.size() == 2
+        && parts[0] in [
+          'data:image/webp;base64',
+          'data:image/jpeg;base64',
+          'data:image/png;base64'
+        ]
+        && parts[1].size() >= 16;
+    }
+
+    function isValidDataImageUrl(url) {
+      return url is string
+        && url.size() >= 30
+        && url.size() <= 90000
+        && hasValidDataImageParts(url);
+    }
+
     function isValidPhotoUrl(url) {
       return url is string
         && url.size() <= 90000
@@ -50,7 +68,7 @@ service cloud.firestore {
           url == ''
           || url.matches('^https://[^\\s<>"\'`]+$')
           || url.matches('^/src/assets/[a-zA-Z0-9_./-]+$')
-          || url.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$')
+          || isValidDataImageUrl(url)
         );
     }
 
@@ -60,7 +78,7 @@ service cloud.firestore {
         && (
           url == ''
           || url.matches('^https://lh3\\.googleusercontent\\.com/[^\\s<>"\'`]+$')
-          || url.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$')
+          || isValidDataImageUrl(url)
         );
     }
 
@@ -150,8 +168,13 @@ service cloud.firestore {
         && isSafeText(data.profession, 2, 80)
         && isSafeText(data.education, 2, 80)
         && data.annualIncome in [
-          'Prefer not to say', 'Under ₹5 LPA', '₹5–10 LPA', '₹10–20 LPA',
-          '₹20–35 LPA', '₹35–50 LPA', '₹50 LPA+', 'Homemaker / Studying'
+          'Prefer not to say', 'Homemaker / Studying', 'Under ₹5 LPA',
+          '₹5–10 LPA', '₹10–15 LPA', '₹15–20 LPA', '₹20–25 LPA',
+          '₹25–30 LPA', '₹30–35 LPA', '₹35–40 LPA', '₹40–45 LPA',
+          '₹45–50 LPA', '₹50–55 LPA', '₹55–60 LPA', '₹60–65 LPA',
+          '₹65–70 LPA', '₹70–75 LPA', '₹75–80 LPA', '₹80–85 LPA',
+          '₹85–90 LPA', '₹90–95 LPA', '₹95–100 LPA', '₹1 Cr+',
+          '₹10–20 LPA', '₹20–35 LPA', '₹35–50 LPA', '₹50 LPA+'
         ]
         && data.religion in ['Hindu', 'Muslim', 'Sikh', 'Christian', 'Jain', 'Buddhist', 'Parsi', 'Other']
         && data.motherTongue in [
@@ -326,8 +349,8 @@ service cloud.firestore {
         && isValidId(profileId)
         && isOwner(profileId)
         && isValidProfile(incoming(), profileId)
-        && (isValidUploadPhotoUrl(incoming().photoUrl) || incoming().photoUrl == existing().photoUrl)
-        && (isValidUploadPhotoUrl(incoming().photoUrl2) || incoming().photoUrl2 == existing().photoUrl2)
+        && (incoming().photoUrl == existing().photoUrl || isValidUploadPhotoUrl(incoming().photoUrl))
+        && (incoming().photoUrl2 == existing().photoUrl2 || isValidUploadPhotoUrl(incoming().photoUrl2))
         && incoming().uid == existing().uid
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time

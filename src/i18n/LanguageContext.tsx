@@ -199,6 +199,24 @@ function interpolateVars(template: string, vars: Record<string, string | number>
   return result;
 }
 
+function translateOptionValue(language: LanguageCode, value: string): string {
+  if (value === '₹1 Cr+') {
+    return lookupTranslation(language, 'optIncomeOneCrPlus');
+  }
+  if (value === '₹50 LPA+') {
+    return lookupTranslation(language, 'optIncomeFiftyPlus');
+  }
+  const rangeMatch = value.match(/^₹(\d+[–-]\d+)\s+LPA$/);
+  if (rangeMatch) {
+    return interpolateVars(lookupTranslation(language, 'incomeRangePerYr'), {
+      range: rangeMatch[1],
+    });
+  }
+  const mappedKey = OPTION_KEY_MAP[value];
+  if (!mappedKey) return value;
+  return lookupTranslation(language, mappedKey);
+}
+
 interface LanguageContextValue {
   language: LanguageCode;
   languageMeta: IndianLanguageMeta;
@@ -260,11 +278,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const localizeOption = useCallback(
-    (value: string): string => {
-      const mappedKey = OPTION_KEY_MAP[value];
-      if (!mappedKey) return value;
-      return lookupTranslation(language, mappedKey);
-    },
+    (value: string): string => translateOptionValue(language, value),
     [language]
   );
 
@@ -297,10 +311,7 @@ export function useLanguage(): LanguageContextValue {
       t: (key: AllTranslationKey) => lookupTranslation('en', key),
       tf: (key: AllTranslationKey, vars: Record<string, string | number>) =>
         interpolateVars(lookupTranslation('en', key), vars),
-      localizeOption: (value: string) => {
-        const mappedKey = OPTION_KEY_MAP[value];
-        return mappedKey ? lookupTranslation('en', mappedKey) : value;
-      },
+      localizeOption: (value: string) => translateOptionValue('en', value),
     };
   }
   return ctx;
