@@ -1,0 +1,659 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isDeveloperModerator() {
+      return isVerifiedEmail()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'punam.kapoor@gmail.com';
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidPhone(phone) {
+      return phone is string && phone.size() >= 8 && phone.size() <= 20 && phone.matches('^\\+?[1-9][0-9]{7,18}$');
+    }
+
+    function isValidPhotoUrl(url) {
+      return url is string
+        && url.size() <= 90000
+        && (
+          url == ''
+          || url.matches('^https://[^\\s<>"\'`]+$')
+          || url.matches('^/src/assets/[a-zA-Z0-9_./-]+$')
+          || url.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$')
+        );
+    }
+
+    function isValidUploadPhotoUrl(url) {
+      return url is string
+        && url.size() <= 90000
+        && (
+          url == ''
+          || url.matches('^https://lh3\\.googleusercontent\\.com/[^\\s<>"\'`]+$')
+          || url.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$')
+        );
+    }
+
+    function isSafeText(txt, minLen, maxLen) {
+      return txt is string
+        && txt.size() >= minLen
+        && txt.size() <= maxLen
+        && !txt.matches('.*<[a-zA-Z/!][^>]*>.*');
+    }
+
+    function isEligibleReporter() {
+      return isVerifiedEmail()
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.isPublished == true
+        && request.time >= get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.createdAt + duration.value(5, 'm');
+    }
+
+    function isNotQuarantined(uid) {
+      return !exists(/databases/$(database)/documents/moderation_state/$(uid))
+        || get(/databases/$(database)/documents/moderation_state/$(uid)).data.flagTier < 2;
+    }
+
+    function isValidCompatibility(comp) {
+      return comp is map
+        && comp.keys().size() <= 17
+        && comp.keys().hasOnly([
+          'astroPreference', 'nakshatra', 'rashi', 'manglik',
+          'conflictStyle', 'socialEnergy', 'dailyRhythm', 'lifeBalance',
+          'livingSetup', 'elderInvolvement', 'childrenView', 'relocationOpenness', 'traditionStyle',
+          'moneyStyle', 'careerExpectation', 'assetPriority', 'weddingOutlook'
+        ])
+        && (!('astroPreference' in comp) || comp.astroPreference in ['match_horoscope', 'open'])
+        && (!('nakshatra' in comp) || comp.nakshatra in [
+          'unspecified', 'ashwini', 'bharani', 'krittika', 'rohini', 'mrigashira',
+          'ardra', 'punarvasu', 'pushya', 'ashlesha', 'magha', 'purva_phalguni',
+          'uttara_phalguni', 'hasta', 'chitra', 'swati', 'vishakha', 'anuradha',
+          'jyeshtha', 'mula', 'purva_ashadha', 'uttara_ashadha', 'shravana',
+          'dhanishta', 'shatabhisha', 'purva_bhadrapada', 'uttara_bhadrapada', 'revati'
+        ])
+        && (!('rashi' in comp) || comp.rashi in [
+          'unspecified', 'mesha', 'vrishabha', 'mithuna', 'karka', 'simha', 'kanya',
+          'tula', 'vrishchika', 'dhanu', 'makara', 'kumbha', 'meena'
+        ])
+        && (!('manglik' in comp) || comp.manglik in ['non_manglik', 'anshik', 'manglik', 'unsure'])
+        && (!('conflictStyle' in comp) || comp.conflictStyle in ['calm_dialogue', 'space_first', 'practical_solver', 'warm_expressive'])
+        && (!('socialEnergy' in comp) || comp.socialEnergy in ['homebody', 'balanced_ambivert', 'social_outgoing'])
+        && (!('dailyRhythm' in comp) || comp.dailyRhythm in ['early_mindful', 'balanced_routine', 'night_spontaneous'])
+        && (!('lifeBalance' in comp) || comp.lifeBalance in ['career_duo', 'work_life_blend', 'family_first'])
+        && (!('livingSetup' in comp) || comp.livingSetup in ['nuclear', 'joint', 'separate_nearby'])
+        && (!('elderInvolvement' in comp) || comp.elderInvolvement in ['independent_couple', 'consultative', 'elder_guided'])
+        && (!('childrenView' in comp) || comp.childrenView in ['want_soon', 'open_later', 'prefer_childfree'])
+        && (!('relocationOpenness' in comp) || comp.relocationOpenness in ['open_abroad', 'flexible_india', 'rooted_city'])
+        && (!('traditionStyle' in comp) || comp.traditionStyle in ['traditional', 'festive_modern', 'secular_minimal'])
+        && (!('moneyStyle' in comp) || comp.moneyStyle in ['mindful_saver', 'balanced_enjoy', 'lifestyle_forward'])
+        && (!('careerExpectation' in comp) || comp.careerExpectation in ['dual_income', 'flexible_either', 'primary_provider'])
+        && (!('assetPriority' in comp) || comp.assetPriority in ['own_home_early', 'invest_asset_light', 'co_build_pace'])
+        && (!('weddingOutlook' in comp) || comp.weddingOutlook in ['simple_debt_free', 'moderate_celebration', 'grand_traditional']);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidProfile(data, profileId) {
+      return data.keys().hasAll([
+          'uid', 'fullName', 'gender', 'age', 'height', 'city', 'hometown',
+          'profession', 'education', 'annualIncome', 'religion', 'motherTongue',
+          'community', 'maritalStatus', 'managedBy', 'diet', 'intent', 'bio',
+          'photoUrl', 'photoUrl2', 'whatsappEnabled', 'isPublished', 'isVerified',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'fullName', 'gender', 'age', 'height', 'city', 'hometown',
+          'profession', 'education', 'annualIncome', 'religion', 'motherTongue',
+          'community', 'maritalStatus', 'managedBy', 'diet', 'intent', 'bio',
+          'photoUrl', 'photoUrl2', 'whatsappEnabled', 'isPublished', 'isVerified',
+          'compatibility', 'createdAt', 'updatedAt'
+        ])
+        && (!('compatibility' in data) || isValidCompatibility(data.compatibility))
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == profileId
+        && isValidId(data.uid)
+        && isSafeText(data.fullName, 2, 60)
+        && data.gender in ['Bride', 'Groom']
+        && data.age is int && data.age >= 21 && data.age <= 70
+        && isSafeText(data.height, 2, 16)
+        && isSafeText(data.city, 2, 50)
+        && isSafeText(data.hometown, 2, 50)
+        && isSafeText(data.profession, 2, 80)
+        && isSafeText(data.education, 2, 80)
+        && data.annualIncome in [
+          'Prefer not to say', 'Under ₹5 LPA', '₹5–10 LPA', '₹10–20 LPA',
+          '₹20–35 LPA', '₹35–50 LPA', '₹50 LPA+', 'Homemaker / Studying'
+        ]
+        && data.religion in ['Hindu', 'Muslim', 'Sikh', 'Christian', 'Jain', 'Buddhist', 'Parsi', 'Other']
+        && data.motherTongue in [
+          'Hindi', 'Punjabi', 'Marathi', 'Gujarati', 'Tamil', 'Telugu',
+          'Kannada', 'Malayalam', 'Bengali', 'Urdu', 'Odia', 'English', 'Other'
+        ]
+        && isSafeText(data.community, 0, 60)
+        && data.maritalStatus in ['Never Married', 'Divorced', 'Widowed']
+        && data.managedBy in ['Self', 'Parents', 'Sibling', 'Relative']
+        && data.diet in ['Vegetarian', 'Non-Vegetarian', 'Eggetarian', 'Jain']
+        && data.intent in ['Marrying within 6 months', 'Marrying within 1 year', 'Getting to know first']
+        && isSafeText(data.bio, 0, 400)
+        && isValidPhotoUrl(data.photoUrl)
+        && isValidPhotoUrl(data.photoUrl2)
+        && data.whatsappEnabled is bool
+        && data.isPublished is bool
+        && data.isVerified is bool
+        && data.isVerified == (request.auth.token.email_verified == true)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateContact(data, profileId) {
+      return data.keys().hasAll(['uid', 'email', 'whatsappNumber', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'whatsappNumber', 'updatedAt'])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == profileId
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() <= 120
+        && isValidPhone(data.whatsappNumber)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidShortlistItem(data, userId, targetId) {
+      return data.keys().hasAll([
+          'uid', 'targetId', 'targetName', 'targetSummary',
+          'targetPhotoUrl', 'note', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'targetId', 'targetName', 'targetSummary',
+          'targetPhotoUrl', 'note', 'createdAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.targetId is string
+        && data.targetId == targetId
+        && data.targetId != userId
+        && isValidId(data.targetId)
+        && isSafeText(data.targetName, 2, 60)
+        && isSafeText(data.targetSummary, 0, 140)
+        && isValidPhotoUrl(data.targetPhotoUrl)
+        && isSafeText(data.note, 0, 200)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSentIntro(data, userId, targetId) {
+      return data.keys().hasAll([
+          'uid', 'targetId', 'targetName', 'targetCity',
+          'introMessage', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'targetId', 'targetName', 'targetCity',
+          'introMessage', 'createdAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.targetId is string
+        && data.targetId == targetId
+        && data.targetId != userId
+        && isValidId(data.targetId)
+        && isSafeText(data.targetName, 2, 60)
+        && isSafeText(data.targetCity, 0, 50)
+        && isSafeText(data.introMessage, 4, 300)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidInterest(data) {
+      return data.keys().hasAll([
+          'fromUid', 'toUid', 'fromName', 'toName',
+          'fromSummary', 'toSummary', 'introMessage',
+          'fromWhatsapp', 'toWhatsapp', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'fromUid', 'toUid', 'fromName', 'toName',
+          'fromSummary', 'toSummary', 'introMessage',
+          'fromWhatsapp', 'toWhatsapp', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.fromUid)
+        && isValidId(data.toUid)
+        && data.fromUid != data.toUid
+        && isSafeText(data.fromName, 2, 60)
+        && isSafeText(data.toName, 2, 60)
+        && isSafeText(data.fromSummary, 0, 140)
+        && isSafeText(data.toSummary, 0, 140)
+        && isSafeText(data.introMessage, 4, 300)
+        && (data.fromWhatsapp == '' || isValidPhone(data.fromWhatsapp))
+        && (data.toWhatsapp == '' || isValidPhone(data.toWhatsapp))
+        && data.status in ['pending', 'accepted', 'declined']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidModerationState(data, targetId) {
+      return data.keys().hasAll([
+          'targetId', 'reportCount', 'flagTier', 'appealCount',
+          'quarantinedAt', 'locked', 'lastReason', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'targetId', 'reportCount', 'flagTier', 'appealCount',
+          'quarantinedAt', 'locked', 'lastReason', 'moderatorNote',
+          'moderatedByDeveloper', 'updatedAt'
+        ])
+        && isValidId(data.targetId)
+        && data.targetId == targetId
+        && data.reportCount is int && data.reportCount >= 1 && data.reportCount <= 1000
+        && data.flagTier is int && data.flagTier in [0, 1, 2]
+        && data.appealCount is int && data.appealCount >= 0 && data.appealCount <= 10
+        && data.quarantinedAt is timestamp
+        && data.locked is bool
+        && data.lastReason in ['inappropriate_photo', 'abusive_text', 'scam_or_money', 'fake_profile', 'harassment']
+        && (!('moderatorNote' in data) || isSafeText(data.moderatorNote, 0, 240))
+        && (!('moderatedByDeveloper' in data) || data.moderatedByDeveloper is bool)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidModerationLog(data) {
+      return data.keys().hasAll([
+          'targetId', 'targetName', 'targetCity', 'reason', 'note',
+          'action', 'moderatorUid', 'moderatorEmail', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'targetId', 'targetName', 'targetCity', 'reason', 'note',
+          'action', 'moderatorUid', 'moderatorEmail', 'createdAt'
+        ])
+        && isValidId(data.targetId)
+        && isSafeText(data.targetName, 2, 60)
+        && isSafeText(data.targetCity, 0, 50)
+        && data.reason in ['inappropriate_photo', 'abusive_text', 'scam_or_money', 'fake_profile', 'harassment']
+        && isSafeText(data.note, 0, 240)
+        && data.action == 'kill_switch_pause'
+        && isValidId(data.moderatorUid)
+        && data.moderatorUid == request.auth.uid
+        && data.moderatorEmail is string
+        && data.moderatorEmail.size() <= 120
+        && data.moderatorEmail.lower() == 'punam.kapoor@gmail.com'
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Public marriage profiles (zero PII)
+    match /profiles/{profileId} {
+      allow get: if isValidId(profileId) && (existing().isPublished == true || isOwner(profileId));
+      allow list: if (existing().isPublished == true || (isSignedIn() && existing().uid == request.auth.uid))
+        && request.query.limit <= 50;
+
+      allow create: if isVerifiedEmail()
+        && isValidId(profileId)
+        && isOwner(profileId)
+        && isValidProfile(incoming(), profileId)
+        && isValidUploadPhotoUrl(incoming().photoUrl)
+        && isValidUploadPhotoUrl(incoming().photoUrl2)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedEmail()
+        && isValidId(profileId)
+        && isOwner(profileId)
+        && isValidProfile(incoming(), profileId)
+        && (isValidUploadPhotoUrl(incoming().photoUrl) || incoming().photoUrl == existing().photoUrl)
+        && (isValidUploadPhotoUrl(incoming().photoUrl2) || incoming().photoUrl2 == existing().photoUrl2)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && request.time >= existing().updatedAt + duration.value(3, 's')
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'gender', 'age', 'height', 'city', 'hometown',
+          'profession', 'education', 'annualIncome', 'religion', 'motherTongue',
+          'community', 'maritalStatus', 'managedBy', 'diet', 'intent',
+          'bio', 'photoUrl', 'photoUrl2', 'whatsappEnabled', 'isPublished',
+          'isVerified', 'compatibility', 'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedEmail()
+        && isValidId(profileId)
+        && isOwner(profileId);
+
+      // Isolated Private PII (WhatsApp & Email)
+      match /private/{docId} {
+        allow get: if isSignedIn()
+          && isValidId(profileId)
+          && docId == 'contact'
+          && isOwner(profileId);
+        allow list: if false;
+
+        allow create: if isVerifiedEmail()
+          && isValidId(profileId)
+          && docId == 'contact'
+          && isOwner(profileId)
+          && isValidPrivateContact(incoming(), profileId)
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedEmail()
+          && isValidId(profileId)
+          && docId == 'contact'
+          && isOwner(profileId)
+          && isValidPrivateContact(incoming(), profileId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && request.time >= existing().updatedAt + duration.value(3, 's')
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'email', 'whatsappNumber', 'updatedAt'
+          ]);
+
+        allow delete: if isVerifiedEmail()
+          && isValidId(profileId)
+          && docId == 'contact'
+          && isOwner(profileId);
+      }
+    }
+
+    // User-owned shortlists and sent intros
+    match /users/{userId} {
+      match /shortlists/{targetId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(targetId) && isOwner(userId);
+        allow list: if isSignedIn() && existing().uid == request.auth.uid && request.query.limit <= 100;
+
+        allow create: if isVerifiedEmail()
+          && isValidId(userId)
+          && isValidId(targetId)
+          && isOwner(userId)
+          && isValidShortlistItem(incoming(), userId, targetId)
+          && incoming().createdAt == request.time;
+
+        allow update: if isVerifiedEmail()
+          && isValidId(userId)
+          && isValidId(targetId)
+          && isOwner(userId)
+          && isValidShortlistItem(incoming(), userId, targetId)
+          && incoming().uid == existing().uid
+          && incoming().targetId == existing().targetId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['note']);
+
+        allow delete: if isVerifiedEmail()
+          && isValidId(userId)
+          && isValidId(targetId)
+          && isOwner(userId);
+      }
+
+      match /sent_intros/{targetId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(targetId) && isOwner(userId);
+        allow list: if isSignedIn() && existing().uid == request.auth.uid && request.query.limit <= 100;
+
+        allow create: if isVerifiedEmail()
+          && isValidId(userId)
+          && isValidId(targetId)
+          && isOwner(userId)
+          && isValidSentIntro(incoming(), userId, targetId)
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if isVerifiedEmail()
+          && isValidId(userId)
+          && isValidId(targetId)
+          && isOwner(userId);
+      }
+
+      match /blocked/{targetId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(targetId) && isOwner(userId);
+        allow list: if isSignedIn() && existing().uid == request.auth.uid && request.query.limit <= 100;
+
+        allow create: if isVerifiedEmail()
+          && isValidId(userId)
+          && isValidId(targetId)
+          && isOwner(userId)
+          && incoming().keys().hasAll(['uid', 'targetId', 'targetName', 'createdAt'])
+          && incoming().keys().hasOnly(['uid', 'targetId', 'targetName', 'createdAt'])
+          && incoming().uid == request.auth.uid
+          && incoming().uid == userId
+          && incoming().targetId == targetId
+          && incoming().targetId != userId
+          && isSafeText(incoming().targetName, 2, 60)
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if isVerifiedEmail()
+          && isValidId(userId)
+          && isValidId(targetId)
+          && isOwner(userId);
+      }
+    }
+
+    // Community safety state (zero reporter PII) + Developer instant kill switch
+    match /moderation_state/{targetId} {
+      allow get: if isValidId(targetId);
+      allow list: if request.query.limit <= 50;
+
+      allow create: if isSignedIn()
+        && isValidId(targetId)
+        && isValidModerationState(incoming(), targetId)
+        && targetId != request.auth.uid
+        && incoming().quarantinedAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          // Path 1: Eligible community reporter files first safety flag atomically
+          (
+            isEligibleReporter()
+            && incoming().reportCount == 1
+            && incoming().flagTier == 0
+            && incoming().appealCount == 0
+            && incoming().locked == false
+            && !('moderatorNote' in incoming())
+            && !('moderatedByDeveloper' in incoming())
+            && exists(/databases/$(database)/documents/profiles/$(targetId))
+            && !exists(/databases/$(database)/documents/moderation_state/$(targetId)/flags/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/moderation_state/$(targetId)/flags/$(request.auth.uid))
+          )
+          ||
+          // Path 2: Verified developer moderator triggers instant kill switch
+          (
+            isDeveloperModerator()
+            && incoming().flagTier == 2
+            && incoming().appealCount == 0
+            && incoming().locked == false
+            && incoming().moderatedByDeveloper == true
+            && exists(/databases/$(database)/documents/profiles/$(targetId))
+          )
+        );
+
+      allow update: if isSignedIn()
+        && isValidId(targetId)
+        && isValidModerationState(incoming(), targetId)
+        && incoming().targetId == existing().targetId
+        && incoming().updatedAt == request.time
+        && (
+          // Path A: Eligible community reporter increments by +1 atomically with private flag doc
+          (
+            isEligibleReporter()
+            && targetId != request.auth.uid
+            && !exists(/databases/$(database)/documents/moderation_state/$(targetId)/flags/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/moderation_state/$(targetId)/flags/$(request.auth.uid))
+            && incoming().reportCount == existing().reportCount + 1
+            && incoming().appealCount == existing().appealCount
+            && incoming().locked == (existing().locked || (existing().appealCount >= 1 && incoming().reportCount >= 8))
+            && (
+              (existing().appealCount == 0 && (
+                (incoming().reportCount < 2 && incoming().flagTier == 0)
+                || (incoming().reportCount >= 2 && incoming().reportCount < 4 && incoming().flagTier == 1)
+                || (incoming().reportCount >= 4 && incoming().flagTier == 2)
+              ))
+              || (existing().appealCount >= 1 && (
+                (incoming().reportCount < 8 && incoming().flagTier == 1)
+                || (incoming().reportCount >= 8 && incoming().flagTier == 2)
+              ))
+            )
+            && (
+              (existing().flagTier < 2 && incoming().flagTier == 2 && incoming().quarantinedAt == request.time)
+              || ((existing().flagTier == 2 || incoming().flagTier < 2) && incoming().quarantinedAt == existing().quarantinedAt)
+            )
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'reportCount', 'flagTier', 'locked', 'quarantinedAt', 'lastReason', 'updatedAt'
+            ])
+          )
+          ||
+          // Path B: Target owner 1-time recovery after 24h cooldown
+          (
+            isVerifiedEmail()
+            && isOwner(targetId)
+            && existing().flagTier == 2
+            && existing().appealCount == 0
+            && existing().locked == false
+            && request.time >= existing().quarantinedAt + duration.value(24, 'h')
+            && incoming().reportCount == existing().reportCount
+            && incoming().appealCount == 1
+            && incoming().flagTier == 0
+            && incoming().locked == false
+            && incoming().quarantinedAt == existing().quarantinedAt
+            && incoming().lastReason == existing().lastReason
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'appealCount', 'flagTier', 'updatedAt'
+            ])
+          )
+          ||
+          // Path C: Verified developer moderator triggers instant kill switch on existing moderation record
+          (
+            isDeveloperModerator()
+            && targetId != request.auth.uid
+            && incoming().reportCount >= existing().reportCount
+            && incoming().reportCount <= existing().reportCount + 1
+            && incoming().appealCount == existing().appealCount
+            && incoming().flagTier == 2
+            && incoming().locked == (existing().appealCount >= 1)
+            && incoming().quarantinedAt == request.time
+            && incoming().moderatedByDeveloper == true
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'reportCount', 'flagTier', 'locked', 'quarantinedAt', 'lastReason',
+              'moderatorNote', 'moderatedByDeveloper', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+
+      match /flags/{reporterId} {
+        allow get: if isSignedIn() && isValidId(targetId) && isValidId(reporterId) && isOwner(reporterId);
+        allow list: if false;
+
+        allow create: if isEligibleReporter()
+          && isValidId(targetId)
+          && isValidId(reporterId)
+          && isOwner(reporterId)
+          && reporterId != targetId
+          && exists(/databases/$(database)/documents/profiles/$(targetId))
+          && incoming().keys().hasAll(['targetId', 'reporterId', 'reason', 'createdAt'])
+          && incoming().keys().hasOnly(['targetId', 'reporterId', 'reason', 'createdAt'])
+          && incoming().targetId == targetId
+          && incoming().reporterId == request.auth.uid
+          && incoming().reason in ['inappropriate_photo', 'abusive_text', 'scam_or_money', 'fake_profile', 'harassment']
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+
+    // Immutable developer moderation audit log
+    match /moderation_logs/{logId} {
+      allow get: if isDeveloperModerator() && isValidId(logId);
+      allow list: if isDeveloperModerator() && request.query.limit <= 100;
+
+      allow create: if isDeveloperModerator()
+        && isValidId(logId)
+        && isValidModerationLog(incoming())
+        && incoming().targetId != request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/profiles/$(incoming().targetId))
+        && existsAfter(/databases/$(database)/documents/moderation_state/$(incoming().targetId))
+        && getAfter(/databases/$(database)/documents/moderation_state/$(incoming().targetId)).data.flagTier == 2;
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Mutual interest requests & gated WhatsApp exchange
+    match /interests/{interestId} {
+      allow get: if isSignedIn()
+        && isValidId(interestId)
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+
+      allow list: if isSignedIn()
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid)
+        && request.query.limit <= 100;
+
+      allow create: if isVerifiedEmail()
+        && isValidId(interestId)
+        && isValidInterest(incoming())
+        && incoming().fromUid == request.auth.uid
+        && interestId == (incoming().fromUid + '_' + incoming().toUid)
+        && incoming().status == 'pending'
+        && isValidPhone(incoming().fromWhatsapp)
+        && incoming().toWhatsapp == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isNotQuarantined(request.auth.uid)
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/profiles/$(incoming().toUid));
+
+      allow update: if isVerifiedEmail()
+        && isValidId(interestId)
+        && isValidInterest(incoming())
+        && existing().status == 'pending'
+        && incoming().fromUid == existing().fromUid
+        && incoming().toUid == existing().toUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Recipient accepts and shares valid WhatsApp number
+          (
+            request.auth.uid == existing().toUid
+            && incoming().status == 'accepted'
+            && isValidPhone(incoming().toWhatsapp)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'toWhatsapp', 'updatedAt'])
+          )
+          ||
+          // Action: Recipient declines
+          (
+            request.auth.uid == existing().toUid
+            && incoming().status == 'declined'
+            && incoming().toWhatsapp == existing().toWhatsapp
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+    }
+  }
+}

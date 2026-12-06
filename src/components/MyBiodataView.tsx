@@ -130,26 +130,26 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
   useEffect(() => {
     if (myProfile) {
       setFullName(myProfile.fullName || '');
-      setGender(myProfile.gender || 'Bride');
-      setAge(myProfile.age || 27);
+      setGender(myProfile.gender === 'Groom' ? 'Groom' : 'Bride');
+      setAge(Number.isFinite(myProfile.age) ? Math.min(70, Math.max(21, Math.round(myProfile.age))) : 27);
       setHeight(myProfile.height || "5'6\"");
       setCity(myProfile.city || '');
       setHometown(myProfile.hometown || myProfile.city || '');
       setProfession(myProfile.profession || '');
       setEducation(myProfile.education || '');
-      setAnnualIncome(myProfile.annualIncome || 'Prefer not to say');
-      setReligion(myProfile.religion || 'Hindu');
-      setMotherTongue(myProfile.motherTongue || 'Hindi');
+      setAnnualIncome(INCOME_OPTIONS.includes(myProfile.annualIncome) ? myProfile.annualIncome : 'Prefer not to say');
+      setReligion(RELIGION_OPTIONS.includes(myProfile.religion) ? myProfile.religion : 'Hindu');
+      setMotherTongue(LANGUAGE_OPTIONS.includes(myProfile.motherTongue) ? myProfile.motherTongue : 'Hindi');
       setCommunity(myProfile.community || '');
-      setMaritalStatus(myProfile.maritalStatus || 'Never Married');
-      setManagedBy(myProfile.managedBy || 'Self');
-      setDiet(myProfile.diet || 'Vegetarian');
-      setIntent(myProfile.intent || 'Marrying within 1 year');
+      setMaritalStatus(MARITAL_OPTIONS.includes(myProfile.maritalStatus) ? myProfile.maritalStatus : 'Never Married');
+      setManagedBy(MANAGED_BY_OPTIONS.includes(myProfile.managedBy) ? myProfile.managedBy : 'Self');
+      setDiet(DIET_OPTIONS.includes(myProfile.diet) ? myProfile.diet : 'Vegetarian');
+      setIntent(INTENT_OPTIONS.includes(myProfile.intent) ? myProfile.intent : 'Marrying within 1 year');
       setBio(myProfile.bio || '');
       setPhotoUrl(myProfile.photoUrl || '');
       setPhotoUrl2(myProfile.photoUrl2 || '');
       setIsPublished(myProfile.isPublished ?? true);
-      setCompatibility(myProfile.compatibility || {});
+      setCompatibility(sanitizeCompatibility(myProfile.compatibility) || {});
     } else if (user?.displayName) {
       setFullName(user.displayName);
       if (user.photoURL) {
@@ -189,6 +189,7 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
       setErrorText(t('errAgeRange'));
       return;
     }
+    const cleanHeight = sanitizePlainText(height, 16);
     const cleanCity = sanitizePlainText(city, 50);
     const cleanHometown = sanitizePlainText(hometown || city, 50);
     const cleanProfession = sanitizePlainText(profession, 80);
@@ -196,8 +197,16 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
     const cleanCommunity = sanitizePlainText(community, 60);
     const cleanBio = sanitizePlainText(bio, 400);
 
+    if (cleanHeight.length < 2) {
+      setErrorText('Please enter your height (at least 2 characters, e.g. 5\'6").');
+      return;
+    }
     if (cleanCity.length < 2 || cleanHometown.length < 2) {
       setErrorText(t('errCityRequired'));
+      return;
+    }
+    if (cleanProfession.length < 2 || cleanEducation.length < 2) {
+      setErrorText('Please enter your profession and education (at least 2 characters each).');
       return;
     }
 
@@ -234,7 +243,7 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
           fullName: cleanFullName,
           gender,
           age: Math.round(Number(age)),
-          height: sanitizePlainText(height, 16),
+          height: cleanHeight,
           city: cleanCity,
           hometown: cleanHometown,
           profession: cleanProfession,
@@ -554,6 +563,7 @@ export const MyBiodataView: React.FC<MyBiodataViewProps> = ({
                   id="bio-height"
                   type="text"
                   required
+                  minLength={2}
                   maxLength={16}
                   value={height}
                   onChange={(e) => setHeight(e.target.value)}

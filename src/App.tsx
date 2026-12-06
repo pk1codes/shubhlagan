@@ -591,11 +591,59 @@ export default function App() {
       ...(cleanCompatibility ? { compatibility: cleanCompatibility } : {}),
     };
 
-    const batch = writeBatch(db);
+    const ALLOWED_PROFILE_DOC_KEYS = new Set([
+      'uid', 'fullName', 'gender', 'age', 'height', 'city', 'hometown',
+      'profession', 'education', 'annualIncome', 'religion', 'motherTongue',
+      'community', 'maritalStatus', 'managedBy', 'diet', 'intent', 'bio',
+      'photoUrl', 'photoUrl2', 'whatsappEnabled', 'isPublished', 'isVerified',
+      'compatibility', 'createdAt', 'updatedAt',
+    ]);
+    const ALLOWED_CONTACT_DOC_KEYS = new Set(['uid', 'email', 'whatsappNumber', 'updatedAt']);
+    const isFirestoreTimestamp = (val: unknown): boolean =>
+      Boolean(
+        val &&
+          typeof val === 'object' &&
+          ('seconds' in (val as Record<string, unknown>) ||
+            typeof (val as { toMillis?: unknown }).toMillis === 'function')
+      );
+
     const profileRef = doc(db, 'profiles', user.uid);
     const contactRef = doc(db, 'profiles', user.uid, 'private', 'contact');
 
-    if (myProfile) {
+    const [profileSnap, contactSnap] = await Promise.all([
+      getDoc(profileRef),
+      getDoc(contactRef),
+    ]);
+
+    let profileExistsClean = false;
+    let legacyResetReason = 'none';
+    if (profileSnap.exists()) {
+      const raw = profileSnap.data() as Record<string, unknown>;
+      const unknownKeys = Object.keys(raw).filter((k) => !ALLOWED_PROFILE_DOC_KEYS.has(k));
+      const validTimestamps = isFirestoreTimestamp(raw.createdAt) && isFirestoreTimestamp(raw.updatedAt);
+      const validUid = raw.uid === user.uid;
+      if (unknownKeys.length > 0 || !validTimestamps || !validUid) {
+        legacyResetReason = `profile(unknown=${unknownKeys.join('|') || 'none'},ts=${validTimestamps},uid=${validUid})`;
+        await deleteDoc(profileRef);
+      } else {
+        profileExistsClean = true;
+      }
+    }
+
+    if (contactSnap.exists()) {
+      const rawContact = contactSnap.data() as Record<string, unknown>;
+      const unknownContactKeys = Object.keys(rawContact).filter((k) => !ALLOWED_CONTACT_DOC_KEYS.has(k));
+      const validContactTs = isFirestoreTimestamp(rawContact.updatedAt);
+      const validContactUid = rawContact.uid === user.uid;
+      if (unknownContactKeys.length > 0 || !validContactTs || !validContactUid) {
+        legacyResetReason += `;contact(unknown=${unknownContactKeys.join('|') || 'none'},ts=${validContactTs},uid=${validContactUid})`;
+        await deleteDoc(contactRef);
+      }
+    }
+
+    const batch = writeBatch(db);
+
+    if (profileExistsClean) {
       batch.update(profileRef, {
         ...cleanProfileData,
         isVerified: !!user.emailVerified,
@@ -621,7 +669,9 @@ export default function App() {
     try {
       await batch.commit();
     } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `profiles/${user.uid}`);
+      const baseMsg = error instanceof Error ? error.message : String(error);
+      const diag = `mode=${profileExistsClean ? 'update' : 'create'};compat=${Object.keys(cleanCompatibility || {}).join(',') || 'none'};p1=${cleanProfileData.photoUrl.slice(0, 24)}(${cleanProfileData.photoUrl.length});p2=${cleanProfileData.photoUrl2.slice(0, 24)}(${cleanProfileData.photoUrl2.length});reset=${legacyResetReason}`;
+      handleFirestoreError(new Error(`${baseMsg} [${diag}]`), OperationType.WRITE, `profiles/${user.uid}`);
     }
   };
 
