@@ -1,0 +1,624 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Profile",
+      "description": "Publicly discoverable Indian marriage profile without PII (email and WhatsApp number are isolated in private/contact).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Bride", "Groom"]
+        },
+        "age": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "hometown": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "profession": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "education": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "annualIncome": {
+          "type": "string",
+          "enum": [
+            "Prefer not to say",
+            "Under ₹5 LPA",
+            "₹5–10 LPA",
+            "₹10–20 LPA",
+            "₹20–35 LPA",
+            "₹35–50 LPA",
+            "₹50 LPA+",
+            "Homemaker / Studying"
+          ]
+        },
+        "religion": {
+          "type": "string",
+          "enum": [
+            "Hindu",
+            "Muslim",
+            "Sikh",
+            "Christian",
+            "Jain",
+            "Buddhist",
+            "Parsi",
+            "Other"
+          ]
+        },
+        "motherTongue": {
+          "type": "string",
+          "enum": [
+            "Hindi",
+            "Punjabi",
+            "Marathi",
+            "Gujarati",
+            "Tamil",
+            "Telugu",
+            "Kannada",
+            "Malayalam",
+            "Bengali",
+            "Urdu",
+            "Odia",
+            "English",
+            "Other"
+          ]
+        },
+        "community": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "maritalStatus": {
+          "type": "string",
+          "enum": ["Never Married", "Divorced", "Widowed"]
+        },
+        "managedBy": {
+          "type": "string",
+          "enum": ["Self", "Parents", "Sibling", "Relative"]
+        },
+        "diet": {
+          "type": "string",
+          "enum": ["Vegetarian", "Non-Vegetarian", "Eggetarian", "Jain"]
+        },
+        "intent": {
+          "type": "string",
+          "enum": [
+            "Marrying within 6 months",
+            "Marrying within 1 year",
+            "Getting to know first"
+          ]
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 90000
+        },
+        "photoUrl2": {
+          "type": "string",
+          "maxLength": 90000
+        },
+        "whatsappEnabled": {
+          "type": "boolean"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "isVerified": {
+          "type": "boolean"
+        },
+        "compatibility": {
+          "type": "object",
+          "description": "Optional 4-pillar Deep Compatibility attributes (derived Nakshatra/Rashi without raw birth date/time PII, psychological, family, and financial preferences)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "gender",
+        "age",
+        "height",
+        "city",
+        "hometown",
+        "profession",
+        "education",
+        "annualIncome",
+        "religion",
+        "motherTongue",
+        "community",
+        "maritalStatus",
+        "managedBy",
+        "diet",
+        "intent",
+        "bio",
+        "photoUrl",
+        "photoUrl2",
+        "whatsappEnabled",
+        "isPublished",
+        "isVerified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateContact": {
+      "title": "PrivateContact",
+      "description": "Isolated owner-only PII document holding verified email and WhatsApp phone number.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^\\+?[1-9][0-9]{7,18}$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "whatsappNumber", "updatedAt"]
+    },
+    "ShortlistItem": {
+      "title": "ShortlistItem",
+      "description": "User's private shortlisted match entry.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "targetSummary": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "targetPhotoUrl": {
+          "type": "string",
+          "maxLength": 90000
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "targetId",
+        "targetName",
+        "targetSummary",
+        "targetPhotoUrl",
+        "note",
+        "createdAt"
+      ]
+    },
+    "Interest": {
+      "title": "Interest",
+      "description": "Connection request between two verified members that unlocks mutual WhatsApp numbers upon acceptance.",
+      "type": "object",
+      "properties": {
+        "fromUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "toUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fromName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "toName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "fromSummary": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "toSummary": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "introMessage": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 300
+        },
+        "fromWhatsapp": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "toWhatsapp": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "declined"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fromUid",
+        "toUid",
+        "fromName",
+        "toName",
+        "fromSummary",
+        "toSummary",
+        "introMessage",
+        "fromWhatsapp",
+        "toWhatsapp",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SentIntro": {
+      "title": "SentIntro",
+      "description": "User's private record of WhatsApp intro shares sent for showcase profiles.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "targetCity": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "introMessage": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "targetId",
+        "targetName",
+        "targetCity",
+        "introMessage",
+        "createdAt"
+      ]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Owner-only personal mute/block entry hiding a profile immediately for that viewer.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "targetId", "targetName", "createdAt"]
+    },
+    "ModerationState": {
+      "title": "ModerationState",
+      "description": "Community moderation summary controlling soft photo veil and auto-quarantine without exposing reporter identities.",
+      "type": "object",
+      "properties": {
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reportCount": {
+          "type": "integer"
+        },
+        "flagTier": {
+          "type": "integer"
+        },
+        "appealCount": {
+          "type": "integer"
+        },
+        "quarantinedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "lastReason": {
+          "type": "string",
+          "enum": [
+            "inappropriate_photo",
+            "abusive_text",
+            "scam_or_money",
+            "fake_profile",
+            "harassment"
+          ]
+        },
+        "moderatorNote": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "moderatedByDeveloper": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "targetId",
+        "reportCount",
+        "flagTier",
+        "appealCount",
+        "quarantinedAt",
+        "locked",
+        "lastReason",
+        "updatedAt"
+      ]
+    },
+    "ModerationFlag": {
+      "title": "ModerationFlag",
+      "description": "Private non-listable single-vote report document preventing duplicate flags per reporter.",
+      "type": "object",
+      "properties": {
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "inappropriate_photo",
+            "abusive_text",
+            "scam_or_money",
+            "fake_profile",
+            "harassment"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["targetId", "reporterId", "reason", "createdAt"]
+    },
+    "ModerationLog": {
+      "title": "ModerationLog",
+      "description": "Immutable developer moderation audit record capturing take-down reason and optional poster guidance note.",
+      "type": "object",
+      "properties": {
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "targetCity": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "inappropriate_photo",
+            "abusive_text",
+            "scam_or_money",
+            "fake_profile",
+            "harassment"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "action": {
+          "type": "string",
+          "enum": ["kill_switch_pause"]
+        },
+        "moderatorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "moderatorEmail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "targetId",
+        "targetName",
+        "targetCity",
+        "reason",
+        "note",
+        "action",
+        "moderatorUid",
+        "moderatorEmail",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/profiles/{profileId}": {
+      "schema": {
+        "$ref": "#/entities/Profile"
+      },
+      "description": "Publicly browsable published marriage profiles (no PII)."
+    },
+    "/profiles/{profileId}/private/contact": {
+      "schema": {
+        "$ref": "#/entities/PrivateContact"
+      },
+      "description": "Owner-only private contact details including WhatsApp number and email."
+    },
+    "/users/{userId}/shortlists/{targetId}": {
+      "schema": {
+        "$ref": "#/entities/ShortlistItem"
+      },
+      "description": "Owner-only shortlisted match bookmarks."
+    },
+    "/interests/{interestId}": {
+      "schema": {
+        "$ref": "#/entities/Interest"
+      },
+      "description": "Mutual interest requests between verified members with gated WhatsApp exchange."
+    },
+    "/users/{userId}/sent_intros/{targetId}": {
+      "schema": {
+        "$ref": "#/entities/SentIntro"
+      },
+      "description": "Owner-only log of sent WhatsApp introduction messages."
+    },
+    "/users/{userId}/blocked/{targetId}": {
+      "schema": {
+        "$ref": "#/entities/BlockedUser"
+      },
+      "description": "Owner-only personal block list hiding unwanted profiles immediately."
+    },
+    "/moderation_state/{targetId}": {
+      "schema": {
+        "$ref": "#/entities/ModerationState"
+      },
+      "description": "Aggregated non-PII community safety state controlling soft photo veil and quarantine."
+    },
+    "/moderation_state/{targetId}/flags/{reporterId}": {
+      "schema": {
+        "$ref": "#/entities/ModerationFlag"
+      },
+      "description": "Private single-vote report record per eligible reporter."
+    },
+    "/moderation_logs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/ModerationLog"
+      },
+      "description": "Immutable developer moderation audit log readable and writable only by verified punam.kapoor@gmail.com."
+    }
+  }
+}

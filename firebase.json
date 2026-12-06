@@ -1,0 +1,33 @@
+{
+  "firestore": {
+    "database": "ai-studio-a00c4cc7-110b-47b3-bad4-18a68fc5ade8",
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "site": "shubhlagan",
+    "public": "dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "!**/.well-known/**",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "/{sw.js,sw-notifications.js,manifest.webmanifest}",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  }
+}

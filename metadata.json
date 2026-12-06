@@ -1,0 +1,6 @@
+{
+  "name": "Shadiya",
+  "description": "Minimalist, trustworthy marriage matchmaking PWA & Android app with direct WhatsApp connect.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
