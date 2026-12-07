@@ -50,6 +50,9 @@ export const enLegal = {
   terms5Title: '5. No guarantees or liability',
   terms5Body:
     'This app is provided as-is with no warranties. By signing in and using {brand}, you accept full responsibility for what you share and every conversation or outcome.',
+  terms6Title: '6. Adults 21+ only — no under-18 users',
+  terms6Body:
+    'You must be at least 21 years old to create a biodata or use {brand}. Anyone under 18 is strictly prohibited.',
 
   contactSubtitle: 'Direct email support for {brand}. No chatbots, no ticket queues.',
   contactEmailHeading: 'Support & Account Removal Email',
@@ -122,6 +125,9 @@ export const LEGAL_TRANSLATIONS: Record<LanguageCode, LegalTranslationDict> = {
     terms5Title: '5. कोई गारंटी या दायित्व नहीं',
     terms5Body:
       'यह ऐप बिना किसी वारंटी के जैसी है वैसी उपलब्ध है। {brand} में साइन इन कर उपयोग करके आप अपनी साझा की गई जानकारी और हर बातचीत की पूरी ज़िम्मेदारी स्वीकार करते हैं।',
+    terms6Title: '6. केवल 21+ वयस्कों के लिए — 18 से कम आयु वर्जित',
+    terms6Body:
+      '{brand} पर बायोडाटा बनाने या इसका उपयोग करने के लिए आपकी आयु कम से कम 21 वर्ष होनी चाहिए। 18 वर्ष से कम आयु के उपयोगकर्ता सख्ती से प्रतिबंधित हैं।',
 
     contactSubtitle: '{brand} के लिए सीधा ईमेल सहयोग। कोई चैटबॉट या टिकट कतार नहीं।',
     contactEmailHeading: 'सहायता और खाता हटाने हेतु ईमेल',
@@ -188,6 +194,9 @@ export const LEGAL_TRANSLATIONS: Record<LanguageCode, LegalTranslationDict> = {
     terms5Title: '৫. কোনো গ্যারান্টি বা দায়বদ্ধতা নেই',
     terms5Body:
       'অ্যাপটি কোনো ওয়ারেন্টি ছাড়াই প্রদান করা হয়। {brand} ব্যবহার করে আপনি নিজের শেয়ার করা তথ্য ও কথোপকথনের সম্পূর্ণ দায়িত্ব গ্রহণ করছেন।',
+    terms6Title: '৬. কেবল ২১+ প্রাপ্তবয়স্কদের জন্য — ১৮-এর নিচে নিষিদ্ধ',
+    terms6Body:
+      '{brand} ব্যবহার বা বায়োডাটা তৈরির জন্য আপনার বয়স কমপক্ষে ২১ বছর হতে হবে। ১৮ বছরের কম বয়সী কেউ কঠোরভাবে নিষিদ্ধ।',
 
     contactSubtitle: '{brand}-এর জন্য সরাসরি ইমেইল সহায়তা। কোনো চ্যাটবট বা টিকিট লাইন নেই।',
     contactEmailHeading: 'সহায়তা ও অ্যাকাউন্ট মোছার ইমেইল',
@@ -254,6 +263,9 @@ export const LEGAL_TRANSLATIONS: Record<LanguageCode, LegalTranslationDict> = {
     terms5Title: '५. कोणतीही हमी किंवा दायित्व नाही',
     terms5Body:
       'हे अ‍ॅप जसे आहे तसे कोणत्याही हमीशिवाय दिले जाते. {brand} वापरून तुम्ही शेअर केलेल्या माहितीची व संभाषणाची पूर्ण जबाबदारी स्वीकारता.',
+    terms6Title: '६. फक्त २१+ प्रौढांसाठी — १८ वर्षांखालील सक्त मनाई',
+    terms6Body:
+      '{brand} वापरण्यासाठी किंवा बायोडाटा तयार करण्यासाठी तुमचे वय किमान २१ वर्षे असणे आवश्यक आहे. १८ वर्षांखालील वापरकर्त्यांना सक्त मनाई आहे.',
 
     contactSubtitle: '{brand} साठी थेट ईमेल मदत. कोणतेही चॅटबॉट किंवा तिकीट रांग नाही.',
     contactEmailHeading: 'मदत आणि खाते हटवण्यासाठी ईमेल',
@@ -320,6 +332,9 @@ export const LEGAL_TRANSLATIONS: Record<LanguageCode, LegalTranslationDict> = {
     terms5Title: '5. ఎలాంటి హామీలు లేదా బాధ్యత లేదు',
     terms5Body:
       'ఈ యాప్ ఎలాంటి వారంటీ లేకుండా అందించబడింది. {brand} ను ఉపయోగించడం ద్వారా మీరు పంచుకునే సమాచారం మరియు ప్రతి సంభాషణకు పూర్తి బాధ్యత వహిస్తారు.',
+    terms6Title: '6. 21+ పెద్దలకు మాత్రమే — 18 లోపు వారికి నిషేధం',
+    terms6Body:
+      '{brand} లో బయోడేటా సృష్టించడానికి లేదా ఉపయోగించడానికి మీ వయస్సు కనీసం 21 సంవత్సరాలు ఉండాలి. 18 సంవత్సరాల లోపు వారికి కఠినంగా అనుమతి లేదు.',
 
     contactSubtitle: '{brand} కోసం నేరుగా ఇమెయిల్ మద్దతు. చాట్‌బాట్‌లు లేదా టికెట్ క్యూలు లేవు.',
     contactEmailHeading: 'మద్దతు & ఖాతా తొలగింపు ఇమెయిల్',
@@ -386,6 +401,9 @@ export const LEGAL_TRANSLATIONS: Record<LanguageCode, LegalTranslationDict> = {
     terms5Title: '5. உத்தரவாதம் அல்லது பொறுப்பு இல்லை',
     terms5Body:
       'இந்த செயலி எந்த உத்தரவாதமும் இன்றி வழங்கப்படுகிறது. {brand}-ஐப் பயன்படுத்துவதன் மூலம் நீங்கள் பகிரும் விவரங்களுக்கும் உரையாடல்களுக்கும் முழுப் பொறுப்பேற்கிறீர்கள்.',
+    terms6Title: '6. 21+ பெரியவர்களுக்கு மட்டுமே — 18 வயதுக்குட்பட்டவர்களுக்கு தடை',
+    terms6Body:
+      '{brand}-ஐப் பயன்படுத்த அல்லது பயோடேட்டா உருவாக்க குறைந்தது 21 வயது நிறைந்திருக்க வேண்டும். 18 வயதுக்குட்பட்டவர்கள் கண்டிப்பாக அனுமதிக்கப்பட மாட்டார்கள்.',
 
     contactSubtitle: '{brand}-க்கான நேரடி மின்னஞ்சல் உதவி. சாட்பாட்கள் அல்லது டிக்கெட் வரிசை இல்லை.',
     contactEmailHeading: 'ஆதரவு & கணக்கு நீக்க மின்னஞ்சல்',
@@ -452,6 +470,9 @@ export const LEGAL_TRANSLATIONS: Record<LanguageCode, LegalTranslationDict> = {
     terms5Title: '5. કોઈ ગેરંટી કે જવાબદારી નહીં',
     terms5Body:
       'આ એપ કોઈ પણ વોરંટી વિના આપવામાં આવે છે. {brand} નો ઉપયોગ કરીને તમે શેર કરેલી માહિતી અને દરેક વાતચીતની સંપૂર્ણ જવાબદારી સ્વીકારો છો.',
+    terms6Title: '૬. માત્ર ૨૧+ પુખ્તો માટે — ૧૮ વર્ષથી ઓછી ઉંમર પ્રતિબંધિત',
+    terms6Body:
+      '{brand} પર બાયોડેટા બનાવવા કે તેનો ઉપયોગ કરવા માટે તમારી ઉંમર ઓછામાં ઓછી ૨૧ વર્ષ હોવી જરૂરી છે. ૧૮ વર્ષથી નાની ઉંમરના લોકો માટે સખત મનાઈ છે.',
 
     contactSubtitle: '{brand} માટે સીધો ઇમેઇલ સપોર્ટ. કોઈ ચેટબોટ કે ટિકિટ કતાર નહીં.',
     contactEmailHeading: 'સપોર્ટ અને એકાઉન્ટ દૂર કરવા માટે ઇમેઇલ',
@@ -518,6 +539,9 @@ export const LEGAL_TRANSLATIONS: Record<LanguageCode, LegalTranslationDict> = {
     terms5Title: '5. ಯಾವುದೇ ಖಾತರಿ ಅಥವಾ ಹೊಣೆಗಾರಿಕೆ ಇಲ್ಲ',
     terms5Body:
       'ಈ ಆ್ಯಪ್ ಯಾವುದೇ ವಾರಂಟಿ ಇಲ್ಲದೆ ಒದಗಿಸಲಾಗಿದೆ. {brand} ಬಳಸುವ ಮೂಲಕ ನೀವು ಹಂಚಿಕೊಳ್ಳುವ ವಿವರಗಳು ಮತ್ತು ಪ್ರತಿ ಸಂಭಾಷಣೆಗೆ ಸಂಪೂರ್ಣ ಜವಾಬ್ದಾರಿಯನ್ನು ಒಪ್ಪಿಕೊಳ್ಳುತ್ತೀರಿ.',
+    terms6Title: '6. 21+ ವಯಸ್ಕರಿಗೆ ಮಾತ್ರ — 18 ವರ್ಷದೊಳಗಿನವರಿಗೆ ನಿಷೇಧ',
+    terms6Body:
+      '{brand} ಬಳಸಲು ಅಥವಾ ಬಯೋಡೇಟಾ ರಚಿಸಲು ನಿಮ್ಮ ವಯಸ್ಸು ಕನಿಷ್ಠ 21 ವರ್ಷವಾಗಿರಬೇಕು. 18 ವರ್ಷದೊಳಗಿನವರಿಗೆ ಕಟ್ಟುನಿಟ್ಟಾಗಿ ಅನುಮತಿ ಇಲ್ಲ.',
 
     contactSubtitle: '{brand} ಗಾಗಿ ನೇರ ಇಮೇಲ್ ಬೆಂಬಲ. ಚಾಟ್‌ಬಾಟ್‌ಗಳು ಅಥವಾ ಟಿಕೆಟ್ ಸರತಿ ಇಲ್ಲ.',
     contactEmailHeading: 'ಬೆಂಬಲ ಮತ್ತು ಖಾತೆ ಅಳಿಸುವಿಕೆ ಇಮೇಲ್',
@@ -584,6 +608,9 @@ export const LEGAL_TRANSLATIONS: Record<LanguageCode, LegalTranslationDict> = {
     terms5Title: '5. യാതൊരു ഉറപ്പോ ബാധ്യതയോ ഇല്ല',
     terms5Body:
       'ഈ ആപ്പ് യാതൊരു വാറണ്ടിയും ഇല്ലാതെയാണ് നൽകുന്നത്. {brand} ഉപയോഗിക്കുന്നതിലൂടെ നിങ്ങൾ പങ്കിടുന്ന വിവരങ്ങളുടെയും സംഭാഷണങ്ങളുടെയും പൂർണ്ണ ഉത്തരവാദിത്തം ഏറ്റെടുക്കുന്നു.',
+    terms6Title: '6. 21+ പ്രായമുള്ളവർക്ക് മാത്രം — 18 വയസ്സിന് താഴെയുള്ളവർക്ക് വിലക്ക്',
+    terms6Body:
+      '{brand} ഉപയോഗിക്കാനോ ബയോഡാറ്റ സൃഷ്ടിക്കാനോ കുറഞ്ഞത് 21 വയസ്സ് പൂർത്തിയായിരിക്കണം. 18 വയസ്സിന് താഴെയുള്ളവർക്ക് കർശന വിലക്കുണ്ട്.',
 
     contactSubtitle: '{brand}-ന് നേരിട്ടുള്ള ഇമെയിൽ പിന്തുണ. ചാറ്റ്ബോട്ടുകളോ ടിക്കറ്റ് ക്യൂവോ ഇല്ല.',
     contactEmailHeading: 'പിന്തുണ & അക്കൗണ്ട് നീക്കൽ ഇമെയിൽ',
@@ -650,6 +677,9 @@ export const LEGAL_TRANSLATIONS: Record<LanguageCode, LegalTranslationDict> = {
     terms5Title: '5. ਕੋਈ ਗਾਰੰਟੀ ਜਾਂ ਜ਼ਿੰਮੇਵਾਰੀ ਨਹੀਂ',
     terms5Body:
       'ਇਹ ਐਪ ਬਿਨਾਂ ਕਿਸੇ ਵਾਰੰਟੀ ਦੇ ਜਿਵੇਂ ਹੈ ਉਵੇਂ ਉਪਲਬਧ ਹੈ। {brand} ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਤੁਸੀਂ ਆਪਣੀ ਸਾਂਝੀ ਕੀਤੀ ਜਾਣਕਾਰੀ ਅਤੇ ਹਰ ਗੱਲਬਾਤ ਦੀ ਪੂਰੀ ਜ਼ਿੰਮੇਵਾਰੀ ਸਵੀਕਾਰ ਕਰਦੇ ਹੋ।',
+    terms6Title: '6. ਸਿਰਫ਼ 21+ ਬਾਲਗਾਂ ਲਈ — 18 ਸਾਲ ਤੋਂ ਘੱਟ ਉਮਰ ਮਨ੍ਹਾ ਹੈ',
+    terms6Body:
+      '{brand} \'ਤੇ ਬਾਇਓਡਾਟਾ ਬਣਾਉਣ ਜਾਂ ਵਰਤੋਂ ਕਰਨ ਲਈ ਤੁਹਾਡੀ ਉਮਰ ਘੱਟੋ-ਘੱਟ 21 ਸਾਲ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ। 18 ਸਾਲ ਤੋਂ ਘੱਟ ਉਮਰ ਦੇ ਲੋਕਾਂ ਲਈ ਸਖ਼ਤ ਮਨਾਹੀ ਹੈ।',
 
     contactSubtitle: '{brand} ਲਈ ਸਿੱਧਾ ਈਮੇਲ ਸਹਿਯੋਗ। ਕੋਈ ਚੈਟਬੋਟ ਜਾਂ ਟਿਕਟ ਕਤਾਰ ਨਹੀਂ।',
     contactEmailHeading: 'ਮਦਦ ਅਤੇ ਖਾਤਾ ਹਟਾਉਣ ਲਈ ਈਮੇਲ',
@@ -716,6 +746,9 @@ export const LEGAL_TRANSLATIONS: Record<LanguageCode, LegalTranslationDict> = {
     terms5Title: '5. କୌଣସି ଗ୍ୟାରେଣ୍ଟି ବା ଦାୟିତ୍ୱ ନାହିଁ',
     terms5Body:
       'ଏହି ଆପ୍ ବିନା କୌଣସି ୱାରେଣ୍ଟିରେ ଦିଆଯାଇଛି। {brand} ବ୍ୟବହାର କରି ଆପଣ ନିଜ ସେୟାର କରିଥିବା ତଥ୍ୟ ଏବଂ ପ୍ରତି କଥାବାର୍ତ୍ତାର ସମ୍ପୂର୍ଣ୍ଣ ଦାୟିତ୍ୱ ଗ୍ରହଣ କରୁଛନ୍ତି।',
+    terms6Title: '୬. କେବଳ ୨୧+ ବୟସ୍କଙ୍କ ପାଇଁ — ୧୮ ବର୍ଷରୁ କମ୍ ନିଷିଦ୍ଧ',
+    terms6Body:
+      '{brand} ରେ ବାୟୋଡାଟା ତିଆରି କରିବାକୁ କିମ୍ବା ବ୍ୟବହାର କରିବାକୁ ଆପଣଙ୍କ ବୟସ ଅତି କମରେ ୨୧ ବର୍ଷ ହେବା ଆବଶ୍ୟକ। ୧୮ ବର୍ଷରୁ କମ୍ ବ୍ୟକ୍ତିଙ୍କ ପାଇଁ କଠୋର ନିଷେଧ।',
 
     contactSubtitle: '{brand} ପାଇଁ ସିଧାସଳଖ ଇମେଲ୍ ସହାୟତା। କୌଣସି ଚାଟବଟ୍ ବା ଟିକେଟ୍ ଧାଡ଼ି ନାହିଁ।',
     contactEmailHeading: 'ସହାୟତା ଏବଂ ଖାତା ଲିଭାଇବା ଇମେଲ୍',
@@ -782,6 +815,9 @@ export const LEGAL_TRANSLATIONS: Record<LanguageCode, LegalTranslationDict> = {
     terms5Title: '5. কোনো গেৰাণ্টি বা দায়িত্ব নাই',
     terms5Body:
       'এই এপটো কোনো ৱাৰেণ্টি নোহোৱাকৈ আগবঢ়োৱা হৈছে। {brand} ব্যৱহাৰ কৰি আপুনি শ্বেয়াৰ কৰা তথ্য আৰু প্ৰতিটো কথা-বতৰাৰ সম্পূৰ্ণ দায়িত্ব গ্ৰহণ কৰে।',
+    terms6Title: '৬. কেৱল ২১+ প্ৰাপ্তবয়স্কৰ বাবে — ১৮ বছৰৰ তলৰ নিষিদ্ধ',
+    terms6Body:
+      '{brand} ব্যৱহাৰ কৰিবলৈ বা বায়’ডাটা তৈয়াৰ কৰিবলৈ আপোনাৰ বয়স কমেও ২১ বছৰ হ’ব লাগিব। ১৮ বছৰৰ তলৰ লোকক কঠোৰভাৱে নিষেধ কৰা হৈছে।',
 
     contactSubtitle: '{brand}-ৰ বাবে পোনপটীয়া ইমেইল সহায়। কোনো চেটবট বা টিকট শাৰী নাই।',
     contactEmailHeading: 'সহায় আৰু একাউণ্ট আঁতৰোৱাৰ ইমেইল',
@@ -848,6 +884,9 @@ export const LEGAL_TRANSLATIONS: Record<LanguageCode, LegalTranslationDict> = {
     terms5Title: '5. کوئی ضمانت یا ذمہ داری نہیں',
     terms5Body:
       'یہ ایپ بغیر کسی وارنٹی کے فراہم کی جاتی ہے۔ {brand} استعمال کر کے آپ اپنی شیئر کردہ معلومات اور ہر گفتگو کی مکمل ذمہ داری قبول کرتے ہیں۔',
+    terms6Title: '6. صرف 21+ بالغ افراد کے لیے — 18 سال سے کم عمر ممنوع ہے',
+    terms6Body:
+      '{brand} استعمال کرنے یا بائیوڈیٹا بنانے کے لیے آپ کی عمر کم از کم 21 سال ہونی چاہیے۔ 18 سال سے کم عمر افراد کے لیے سخت ممانعت ہے۔',
 
     contactSubtitle: '{brand} کے لیے براہِ راست ای میل سپورٹ۔ کوئی چیٹ بوٹ یا ٹکٹ قطار نہیں۔',
     contactEmailHeading: 'سپورٹ اور اکاؤنٹ حذف کرنے کا ای میل',

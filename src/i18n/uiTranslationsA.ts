@@ -72,6 +72,8 @@ export const enUiA = {
   pwaOpenNewTab: 'Open in New Tab to Save App',
   pwaAlreadyInstalledHint: 'Open in Chrome or Safari to add {brand} to your home screen',
 
+  consentBulletAge:
+    'You must be 21+ to use this service (anyone under 18 is strictly prohibited).',
   consentBullet1:
     '{brand} is only a free communication tool with no commercial interest or fees.',
   consentBullet2:
@@ -186,6 +188,7 @@ export const UI_TRANSLATIONS_A: Record<LanguageCode, UiATranslationDict> = {
     pwaOpenNewTab: 'सेव करने के लिए नए टैब में खोलें',
     pwaAlreadyInstalledHint: 'होम स्क्रीन पर जोड़ने के लिए Chrome या Safari में खोलें',
 
+    consentBulletAge: 'इस सेवा के लिए आपकी आयु 21+ होनी चाहिए (18 वर्ष से कम आयु सख्ती से वर्जित है)।',
     consentBullet1: '{brand} केवल एक मुफ़्त संवाद माध्यम है, इसमें कोई व्यावसायिक हित या शुल्क नहीं है।',
     consentBullet2: 'हम पहचान पत्र, वेतन, नौकरी या वैवाहिक इतिहास नहीं जांचते — केवल Google ईमेल सत्यापित होता है।',
     consentBullet3: 'विवरण जांचने और WhatsApp पर सुरक्षित रहने की पूरी ज़िम्मेदारी आपकी है।',
@@ -289,6 +292,7 @@ export const UI_TRANSLATIONS_A: Record<LanguageCode, UiATranslationDict> = {
     pwaOpenNewTab: 'সেভ করতে নতুন ট্যাবে খুলুন',
     pwaAlreadyInstalledHint: 'হোম স্ক্রিনে যোগ করতে Chrome বা Safari-তে খুলুন',
 
+    consentBulletAge: 'এই পরিষেবা ব্যবহার করতে আপনার বয়স ২১+ হতে হবে (১৮ বছরের নিচে কঠোরভাবে নিষিদ্ধ)।',
     consentBullet1: '{brand} কেবল একটি বিনামূল্যে যোগাযোগের মাধ্যম, কোনো বাণিজ্যিক স্বার্থ বা ফি নেই।',
     consentBullet2: 'আমরা আইডি, আয়, চাকরি বা বৈবাহিক ইতিহাস যাচাই করি না—কেবল Google ইমেইল যাচাই হয়।',
     consentBullet3: 'তথ্য যাচাই ও WhatsApp-এ নিরাপদ থাকার সম্পূর্ণ দায়িত্ব আপনার।',
@@ -392,6 +396,7 @@ export const UI_TRANSLATIONS_A: Record<LanguageCode, UiATranslationDict> = {
     pwaOpenNewTab: 'सेव्ह करण्यासाठी नवीन टॅबमध्ये उघडा',
     pwaAlreadyInstalledHint: 'होम स्क्रीनवर जोडण्यासाठी Chrome किंवा Safari मध्ये उघडा',
 
+    consentBulletAge: 'ही सेवा वापरण्यासाठी तुमचे वय २१+ असणे आवश्यक आहे (१८ वर्षांखालील सक्त मनाई).',
     consentBullet1: '{brand} हे फक्त एक मोफत संवादाचे साधन आहे, कोणताही व्यावसायिक हेतू किंवा शुल्क नाही.',
     consentBullet2: 'आम्ही ओळखपत्र, उत्पन्न, नोकरी किंवा वैवाहिक इतिहास तपासत नाही—फक्त Google ईमेल तपासला जातो.',
     consentBullet3: 'तपशील तपासण्याची आणि WhatsApp वर सुरक्षित राहण्याची पूर्ण जबाबदारी तुमची आहे.',
@@ -495,6 +500,7 @@ export const UI_TRANSLATIONS_A: Record<LanguageCode, UiATranslationDict> = {
     pwaOpenNewTab: 'సేవ్ చేయడానికి కొత్త ట్యాబ్‌లో తెరవండి',
     pwaAlreadyInstalledHint: 'హోమ్ స్క్రీన్‌కు జోడించడానికి Chrome లేదా Safari లో తెరవండి',
 
+    consentBulletAge: 'ఈ సేవను ఉపయోగించడానికి మీ వయస్సు 21+ ఉండాలి (18 సంవత్సరాల లోపు వారికి కఠినంగా నిషేధం).',
     consentBullet1: '{brand} అనేది ఎలాంటి ఆర్థిక ప్రయోజనం లేదా రుసుములు లేని ఉచిత సంభాషణ సాధనం మాత్రమే.',
     consentBullet2: 'మేము గుర్తింపు కార్డులు, ఆదాయం, ఉద్యోగం లేదా వివాహ చరిత్రను తనిఖీ చేయము—కేవలం Google ఇమెయిల్ మాత్రమే.',
     consentBullet3: 'వివరాలను సరిచూసుకోవడం మరియు WhatsApp లో సురక్షితంగా ఉండటం పూర్తిగా మీ బాధ్యత.',
@@ -598,6 +604,7 @@ export const UI_TRANSLATIONS_A: Record<LanguageCode, UiATranslationDict> = {
     pwaOpenNewTab: 'சேமிக்க புதிய தாவலில் திறக்கவும்',
     pwaAlreadyInstalledHint: 'முகப்புத் திரையில் சேர்க்க Chrome அல்லது Safari-இல் திறக்கவும்',
 
+    consentBulletAge: 'இந்தச் சேவையைப் பயன்படுத்த 21+ வயது அவசியம் (18 வயதுக்குட்பட்டவர்களுக்கு கண்டிப்பாகத் தடை).',
     consentBullet1: '{brand} என்பது எந்த வணிக நோக்கமும் கட்டணமும் இல்லாத இலவச தொடர்பு கருவி மட்டுமே.',
     consentBullet2: 'அரசு ஐடி, சம்பளம், வேலை அல்லது திருமண வரலாற்றை நாங்கள் சரிபார்ப்பதில்லை—Google மின்னஞ்சல் மட்டுமே.',
     consentBullet3: 'விவரங்களைச் சரிபார்த்து WhatsApp-இல் பாதுகாப்பாக இருப்பது உங்கள் முழுப் பொறுப்பாகும்.',
@@ -701,6 +708,7 @@ export const UI_TRANSLATIONS_A: Record<LanguageCode, UiATranslationDict> = {
     pwaOpenNewTab: 'સેવ કરવા નવી ટેબમાં ખોલો',
     pwaAlreadyInstalledHint: 'હોમ સ્ક્રીન પર ઉમેરવા Chrome અથવા Safari માં ખોલો',
 
+    consentBulletAge: 'આ સેવાનો ઉપયોગ કરવા માટે તમારી ઉંમર ૨૧+ હોવી જોઈએ (૧૮ વર્ષથી ઓછી ઉંમર સખત પ્રતિબંધિત છે).',
     consentBullet1: '{brand} ફક્ત એક મફત સંવાદનું સાધન છે, તેમાં કોઈ વ્યાપારી હિત કે ફી નથી.',
     consentBullet2: 'અમે આઈડી, આવક, નોકરી કે વૈવાહિક ઇતિહાસ તપાસતા નથી—ફક્ત તમારો Google ઇમેઇલ તપાસાય છે.',
     consentBullet3: 'વિગતો તપાસવાની અને WhatsApp પર સુરક્ષિત રહેવાની સંપૂર્ણ જવાબદારી તમારી છે.',
@@ -804,6 +812,7 @@ export const UI_TRANSLATIONS_A: Record<LanguageCode, UiATranslationDict> = {
     pwaOpenNewTab: 'ಸೇವ್ ಮಾಡಲು ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ',
     pwaAlreadyInstalledHint: 'ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಲು Chrome ಅಥವಾ Safari ನಲ್ಲಿ ತೆರೆಯಿರಿ',
 
+    consentBulletAge: 'ಈ ಸೇವೆಯನ್ನು ಬಳಸಲು ನಿಮ್ಮ ವಯಸ್ಸು 21+ ಆಗಿರಬೇಕು (18 ವರ್ಷದೊಳಗಿನವರಿಗೆ ಕಟ್ಟುನಿಟ್ಟಾಗಿ ನಿಷೇಧ).',
     consentBullet1: '{brand} ಯಾವುದೇ ವಾಣಿಜ್ಯ ಹಿತಾಸಕ್ತಿ ಅಥವಾ ಶುಲ್ಕವಿಲ್ಲದ ಉಚಿತ ಸಂವಹನ ಸಾಧನವಾಗಿದೆ.',
     consentBullet2: 'ನಾವು ಐಡಿ, ಆದಾಯ, ಉದ್ಯೋಗ ಅಥವಾ ವೈವಾಹಿಕ ಇತಿಹಾಸವನ್ನು ಪರಿಶೀಲಿಸುವುದಿಲ್ಲ—ಕೇವಲ Google ಇಮೇಲ್ ಮಾತ್ರ.',
     consentBullet3: 'ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ WhatsApp ನಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿರುವ ಸಂಪೂರ್ಣ ಜವಾಬ್ದಾರಿ ನಿಮ್ಮದು.',
@@ -907,6 +916,7 @@ export const UI_TRANSLATIONS_A: Record<LanguageCode, UiATranslationDict> = {
     pwaOpenNewTab: 'സേവ് ചെയ്യാൻ പുതിയ ടാബിൽ തുറക്കുക',
     pwaAlreadyInstalledHint: 'ഹോം സ്ക്രീനിൽ ചേർക്കാൻ Chrome അല്ലെങ്കിൽ Safari-യിൽ തുറക്കുക',
 
+    consentBulletAge: 'ഈ സേവനം ഉപയോഗിക്കാൻ നിങ്ങൾക്ക് 21+ വയസ്സ് പ്രായമുണ്ടായിരിക്കണം (18 വയസ്സിന് താഴെയുള്ളവർക്ക് കർശന വിലക്ക്).',
     consentBullet1: '{brand} സാമ്പത്തിക താല്പര്യമോ ഫീസോ ഇല്ലാത്ത സൗജന്യ ആശയവിനിമയ ഉപകരണം മാത്രമാണ്.',
     consentBullet2: 'ഞങ്ങൾ ഐഡി, വരുമാനം, ജോലി, വിവാഹ ചരിത്രം എന്നിവ പരിശോധിക്കുന്നില്ല—Google ഇമെയിൽ മാത്രം.',
     consentBullet3: 'വിവരങ്ങൾ പരിശോധിക്കുന്നതിനും WhatsApp-ൽ സുരക്ഷിതമായിരിക്കുന്നതിനും പൂർണ്ണ ഉത്തരവാദിത്തം നിങ്ങളുടേതാണ്.',
@@ -1010,6 +1020,7 @@ export const UI_TRANSLATIONS_A: Record<LanguageCode, UiATranslationDict> = {
     pwaOpenNewTab: 'ਸੇਵ ਕਰਨ ਲਈ ਨਵੀਂ ਟੈਬ ਵਿੱਚ ਖੋਲ੍ਹੋ',
     pwaAlreadyInstalledHint: 'ਹੋਮ ਸਕ੍ਰੀਨ \'ਤੇ ਜੋੜਨ ਲਈ Chrome ਜਾਂ Safari ਵਿੱਚ ਖੋਲ੍ਹੋ',
 
+    consentBulletAge: 'ਇਸ ਸੇਵਾ ਦੀ ਵਰਤੋਂ ਲਈ ਤੁਹਾਡੀ ਉਮਰ 21+ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ (18 ਸਾਲ ਤੋਂ ਘੱਟ ਉਮਰ ਸਖ਼ਤ ਮਨ੍ਹਾ ਹੈ)।',
     consentBullet1: '{brand} ਸਿਰਫ਼ ਇੱਕ ਮੁਫ਼ਤ ਗੱਲਬਾਤ ਦਾ ਸਾਧਨ ਹੈ, ਕੋਈ ਵਪਾਰਕ ਹਿੱਤ ਜਾਂ ਫੀਸ ਨਹੀਂ ਹੈ।',
     consentBullet2: 'ਅਸੀਂ ਆਈਡੀ, ਆਮਦਨ, ਨੌਕਰੀ ਜਾਂ ਵਿਆਹੁਤਾ ਇਤਿਹਾਸ ਦੀ ਜਾਂਚ ਨਹੀਂ ਕਰਦੇ—ਸਿਰਫ਼ Google ਈਮੇਲ।',
     consentBullet3: 'ਵੇਰਵੇ ਜਾਂਚਣ ਅਤੇ WhatsApp \'ਤੇ ਸੁਰੱਖਿਅਤ ਰਹਿਣ ਦੀ ਪੂਰੀ ਜ਼ਿੰਮੇਵਾਰੀ ਤੁਹਾਡੀ ਹੈ।',
@@ -1113,6 +1124,7 @@ export const UI_TRANSLATIONS_A: Record<LanguageCode, UiATranslationDict> = {
     pwaOpenNewTab: 'ସେଭ୍ କରିବାକୁ ନୂଆ ଟ୍ୟାବରେ ଖୋଲନ୍ତୁ',
     pwaAlreadyInstalledHint: 'ହୋମ୍ ସ୍କ୍ରିନରେ ଯୋଡ଼ିବାକୁ Chrome ବା Safari ରେ ଖୋଲନ୍ତୁ',
 
+    consentBulletAge: 'ଏହି ସେବା ବ୍ୟବହାର କରିବାକୁ ଆପଣଙ୍କ ବୟସ ୨୧+ ହେବା ଆବଶ୍ୟକ (୧୮ ବର୍ଷରୁ କମ୍ କଠୋର ନିଷିଦ୍ଧ)।',
     consentBullet1: '{brand} କେବଳ ଏକ ମାଗଣା ଯୋଗାଯୋଗ ସାଧନ, କୌଣସି ବ୍ୟବସାୟିକ ସ୍ୱାର୍ଥ ବା ଶୁଳ୍କ ନାହିଁ।',
     consentBullet2: 'ଆମେ ଆଇଡି, ଆୟ, ଚାକିରି ବା ବୈବାହିକ ଇତିହାସ ଯାଞ୍ଚ କରୁନାହୁଁ—କେବଳ Google ଇମେଲ୍।',
     consentBullet3: 'ବିବରଣୀ ଯାଞ୍ଚ କରିବା ଓ WhatsApp ରେ ସୁରକ୍ଷିତ ରହିବାର ସମ୍ପୂର୍ଣ୍ଣ ଦାୟିତ୍ୱ ଆପଣଙ୍କର।',
@@ -1216,6 +1228,7 @@ export const UI_TRANSLATIONS_A: Record<LanguageCode, UiATranslationDict> = {
     pwaOpenNewTab: 'চেভ কৰিবলৈ নতুন টেবত খোলক',
     pwaAlreadyInstalledHint: 'হ’ম স্ক্ৰীনত যোগ কৰিবলৈ Chrome বা Safari-ত খোলক',
 
+    consentBulletAge: 'এই সেৱা ব্যৱহাৰ কৰিবলৈ আপোনাৰ বয়স ২১+ হ’ব লাগিব (১৮ বছৰৰ তলৰ কঠোৰভাৱে নিষিদ্ধ)।',
     consentBullet1: '{brand} কেৱল এটা বিনামূলীয়া যোগাযোগ মাধ্যম, কোনো ব্যৱসায়িক স্বাৰ্থ বা মাচুল নাই।',
     consentBullet2: 'আমি আইডি, আয়, চাকৰি বা বৈবাহিক ইতিহাস পৰীক্ষা নকৰোঁ—কেৱল Google ইমেইল।',
     consentBullet3: 'তথ্য পৰীক্ষা কৰা আৰু WhatsApp-ত সুৰক্ষিত থকাৰ সম্পূৰ্ণ দায়িত্ব আপোনাৰ।',
@@ -1319,6 +1332,7 @@ export const UI_TRANSLATIONS_A: Record<LanguageCode, UiATranslationDict> = {
     pwaOpenNewTab: 'محفوظ کرنے کے لیے نئے ٹیب میں کھولیں',
     pwaAlreadyInstalledHint: 'ہوم اسکرین پر شامل کرنے کے لیے Chrome یا Safari میں کھولیں',
 
+    consentBulletAge: 'اس سروس کے استعمال کے لیے آپ کی عمر 21+ ہونی چاہیے (18 سال سے کم عمر سخت ممنوع ہے)۔',
     consentBullet1: '{brand} صرف ایک مفت رابطے کا ذریعہ ہے، اس میں کوئی تجارتی مفاد یا فیس نہیں ہے۔',
     consentBullet2: 'ہم شناختی کارڈ، آمدنی، ملازمت یا ازدواجی تاریخ نہیں جانچتے—صرف Google ای میل۔',
     consentBullet3: 'تفصیلات کی تصدیق اور WhatsApp پر محفوظ رہنے کی پوری ذمہ داری آپ کی ہے۔',

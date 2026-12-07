@@ -32,6 +32,10 @@ export const TermsView: React.FC<TermsViewProps> = ({ onBack, onNavigate }) => {
       title: t('terms5Title'),
       body: tf('terms5Body', { brand }),
     },
+    {
+      title: t('terms6Title'),
+      body: tf('terms6Body', { brand }),
+    },
   ];
 
   return (

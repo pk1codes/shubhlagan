@@ -61,6 +61,7 @@ export const LoginConsentModal: React.FC<LoginConsentModalProps> = ({
         </div>
 
         <ul className="space-y-2.5 text-sm text-[#424245] leading-relaxed border-y border-black/[0.06] py-4">
+          <li>• {t('consentBulletAge')}</li>
           <li>• {tf('consentBullet1', { brand: t('brandName') })}</li>
           <li>• {t('consentBullet2')}</li>
           <li>• {t('consentBullet3')}</li>

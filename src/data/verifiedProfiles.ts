@@ -25,7 +25,7 @@ export const VERIFIED_COMMUNITY_PROFILES: MarriageProfile[] = [
     whatsappEnabled: true,
     conciergeWhatsapp: '+917738338877',
     isPublished: true,
-    isVerified: true,
+    isVerified: false,
     source: 'community',
     compatibility: {
       astroPreference: 'match_horoscope',
@@ -71,7 +71,7 @@ export const VERIFIED_COMMUNITY_PROFILES: MarriageProfile[] = [
     whatsappEnabled: true,
     conciergeWhatsapp: '+917738338877',
     isPublished: true,
-    isVerified: true,
+    isVerified: false,
     source: 'community',
     compatibility: {
       astroPreference: 'match_horoscope',
@@ -117,7 +117,7 @@ export const VERIFIED_COMMUNITY_PROFILES: MarriageProfile[] = [
     whatsappEnabled: true,
     conciergeWhatsapp: '+917738338877',
     isPublished: true,
-    isVerified: true,
+    isVerified: false,
     source: 'community',
     compatibility: {
       astroPreference: 'match_horoscope',
@@ -163,7 +163,7 @@ export const VERIFIED_COMMUNITY_PROFILES: MarriageProfile[] = [
     whatsappEnabled: true,
     conciergeWhatsapp: '+917738338877',
     isPublished: true,
-    isVerified: true,
+    isVerified: false,
     source: 'community',
     compatibility: {
       astroPreference: 'open',
@@ -209,7 +209,7 @@ export const VERIFIED_COMMUNITY_PROFILES: MarriageProfile[] = [
     whatsappEnabled: true,
     conciergeWhatsapp: '+917738338877',
     isPublished: true,
-    isVerified: true,
+    isVerified: false,
     source: 'community',
     compatibility: {
       astroPreference: 'open',

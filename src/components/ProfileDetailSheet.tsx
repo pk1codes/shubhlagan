@@ -233,15 +233,21 @@ export const ProfileDetailSheet: React.FC<ProfileDetailSheetProps> = ({
               </div>
 
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   <h2
                     id="profile-sheet-title"
                     className="font-display text-xl font-semibold text-[#1D1D1F] tracking-tight truncate"
                   >
                     {profile.fullName}
                   </h2>
-                  {profile.isVerified && (
+                  {isMemberProfile && profile.isVerified && (
                     <ShieldCheck className="w-4 h-4 text-[#C81E4A] shrink-0" />
+                  )}
+                  {!isMemberProfile && (
+                    <span className="inline-flex items-center gap-1 rounded-md bg-[#F2F2F7] px-2 py-0.5 text-[11px] font-medium text-[#424245] shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#C81E4A]" aria-hidden="true" />
+                      {t('sampleProfile')}
+                    </span>
                   )}
                 </div>
                 <p className="mt-1 text-sm text-[#424245] tabular-nums">
@@ -377,8 +383,14 @@ export const ProfileDetailSheet: React.FC<ProfileDetailSheetProps> = ({
             <div className="col-span-2">
               <dt className="text-xs text-[#6E6E73]">{t('fieldTrust')}</dt>
               <dd className="mt-0.5 font-medium text-[#1D1D1F]">
-                {profile.isVerified ? t('verifiedGoogleId') : t('memberProfileLabel')} ·{' '}
-                {profile.whatsappEnabled ? t('whatsappConnectEnabledDesc') : t('inAppRequestLabel')}
+                {!isMemberProfile ? (
+                  t('demoBiodataDetail')
+                ) : (
+                  <>
+                    {profile.isVerified ? t('verifiedGoogleId') : t('memberProfileLabel')} ·{' '}
+                    {profile.whatsappEnabled ? t('whatsappConnectEnabledDesc') : t('inAppRequestLabel')}
+                  </>
+                )}
               </dd>
             </div>
           </dl>
