@@ -19,7 +19,7 @@ export type SortOption =
 export interface SortContext {
   myProfile: MarriageProfile | null;
   preferredLanguage?: MotherTongueOption;
-  genderFilter: 'All' | GenderOption;
+  genderFilter: GenderOption;
   flaggedStates: Record<string, ModerationState>;
 }
 
@@ -82,12 +82,9 @@ export function getRecommendationScore(
 
   score += getTimelineRank(profile.intent) * 2;
 
-  const { myProfile, preferredLanguage, genderFilter } = ctx;
+  const { myProfile, preferredLanguage } = ctx;
 
   if (myProfile) {
-    if (genderFilter === 'All' && profile.gender !== myProfile.gender) {
-      score += 20;
-    }
     if (profile.motherTongue === myProfile.motherTongue) {
       score += 24;
     }

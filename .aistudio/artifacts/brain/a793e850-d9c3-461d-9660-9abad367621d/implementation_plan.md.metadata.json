@@ -1,0 +1,6 @@
+{
+  "summary": "Implementation plan to refine the Discover \"Who are you hoping to meet?\" toggle to strictly Grooms and Brides, defaulting new visitors to Grooms, saving explicit choices in localStorage for continuity, auto-switching once to the opposite gender for signed-in users who have never toggled manually, and preserving the active choice on filter reset.",
+  "updatedAt": "2026-12-07T05:32:30.941860897Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

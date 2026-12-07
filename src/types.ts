@@ -253,7 +253,7 @@ export interface SentIntroRecord {
 }
 
 export interface ProfileFilters {
-  gender: 'All' | GenderOption;
+  gender: GenderOption;
   city: string;
   religion: 'All' | ReligionOption;
   motherTongue: 'All' | MotherTongueOption;

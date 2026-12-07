@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getAdditionalUserInfo,
   onAuthStateChanged,
@@ -56,6 +56,7 @@ import {
 import { sortProfiles, type SortOption } from './lib/profileSort';
 import type {
   BlockedUserItem,
+  GenderOption,
   InterestRecord,
   MarriageProfile,
   ModerationReason,
@@ -65,6 +66,30 @@ import type {
   ShortlistItem,
   TabId,
 } from './types';
+
+const DISCOVER_GENDER_STORAGE_KEY = 'shubhlagan_discover_gender_v1';
+
+function readSavedDiscoverGender(): GenderOption | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(DISCOVER_GENDER_STORAGE_KEY);
+    if (raw === 'Groom' || raw === 'Bride') {
+      return raw;
+    }
+  } catch {
+    // Ignore restricted storage environments
+  }
+  return null;
+}
+
+function writeSavedDiscoverGender(gender: GenderOption): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(DISCOVER_GENDER_STORAGE_KEY, gender);
+  } catch {
+    // Ignore restricted storage environments
+  }
+}
 
 function getTabFromLocation(): TabId {
   if (typeof window === 'undefined') return 'discover';
@@ -175,8 +200,12 @@ export default function App() {
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const { languageMeta, t, tf, localizeOption } = useLanguage();
 
+  const initialSavedGender = useMemo(() => readSavedDiscoverGender(), []);
+  const hasManualGenderRef = useRef<boolean>(initialSavedGender !== null);
+  const autoAlignedProfileUidRef = useRef<string | null>(null);
+
   const [filters, setFilters] = useState<ProfileFilters>({
-    gender: 'All',
+    gender: initialSavedGender ?? 'Groom',
     city: '',
     religion: 'All',
     motherTongue: 'All',
@@ -186,6 +215,22 @@ export default function App() {
     maxAge: 45,
     verifiedOnly: false,
   });
+
+  const handleSelectDiscoverGender = useCallback((gender: GenderOption) => {
+    hasManualGenderRef.current = true;
+    writeSavedDiscoverGender(gender);
+    setFilters((f) => ({ ...f, gender }));
+  }, []);
+
+  // Auto-switch once to opposite gender if a member signs in / creates a biodata without ever toggling manually
+  useEffect(() => {
+    if (!myProfile) return;
+    if (hasManualGenderRef.current) return;
+    if (autoAlignedProfileUidRef.current === myProfile.uid) return;
+    autoAlignedProfileUidRef.current = myProfile.uid;
+    const opposite: GenderOption = myProfile.gender === 'Groom' ? 'Bride' : 'Groom';
+    setFilters((f) => (f.gender === opposite ? f : { ...f, gender: opposite }));
+  }, [myProfile]);
 
   // 1. Auth state listener
   useEffect(() => {
@@ -420,7 +465,7 @@ export default function App() {
     const filtered = allProfiles.filter((p) => {
       if (blockedSet.has(p.uid)) return false;
       if (p.uid !== user?.uid && (flaggedStates[p.uid]?.flagTier ?? 0) >= 2) return false;
-      if (filters.gender !== 'All' && p.gender !== filters.gender) return false;
+      if (p.gender !== filters.gender) return false;
       if (filters.religion !== 'All' && p.religion !== filters.religion) return false;
       if (filters.motherTongue !== 'All' && p.motherTongue !== filters.motherTongue) return false;
       if (filters.maritalStatus !== 'All' && p.maritalStatus !== filters.maritalStatus) return false;
@@ -1077,22 +1122,30 @@ export default function App() {
               <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
                 {/* Quiet Conversational Prompt + Grooms / Brides Segmented Control */}
                 <div className="space-y-1.5">
-                  <h1 className="text-[13px] sm:text-sm font-medium text-[#6E6E73] tracking-tight text-balance">
+                  <h1
+                    id="discover-gender-heading"
+                    className="text-[13px] sm:text-sm font-medium text-[#6E6E73] tracking-tight text-balance"
+                  >
                     {t('discoverTitle')}
                   </h1>
-                  <div className="inline-flex items-center p-1 rounded-xl bg-[#F2F2F7]">
-                    {(['All', 'Groom', 'Bride'] as const).map((g) => (
+                  <div
+                    role="group"
+                    aria-labelledby="discover-gender-heading"
+                    className="inline-flex items-center p-1 rounded-xl bg-[#F2F2F7]"
+                  >
+                    {(['Groom', 'Bride'] as const).map((g) => (
                       <button
                         key={g}
                         type="button"
-                        onClick={() => setFilters((f) => ({ ...f, gender: g }))}
-                        className={`min-h-[38px] px-3.5 sm:px-4 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
+                        aria-pressed={filters.gender === g}
+                        onClick={() => handleSelectDiscoverGender(g)}
+                        className={`min-h-[38px] px-4 sm:px-5 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
                           filters.gender === g
                             ? 'bg-white text-[#1D1D1F] shadow-sm'
                             : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                         }`}
                       >
-                        {g === 'All' ? t('allMatches') : g === 'Bride' ? t('brides') : t('grooms')}
+                        {g === 'Bride' ? t('brides') : t('grooms')}
                       </button>
                     ))}
                   </div>
@@ -1299,8 +1352,8 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() =>
-                        setFilters({
-                          gender: 'All',
+                        setFilters((f) => ({
+                          ...f,
                           city: '',
                           religion: 'All',
                           motherTongue: 'All',
@@ -1309,7 +1362,7 @@ export default function App() {
                           minAge: 21,
                           maxAge: 45,
                           verifiedOnly: false,
-                        })
+                        }))
                       }
                       className="text-xs font-medium text-[#C81E4A] hover:underline cursor-pointer"
                     >
@@ -1332,8 +1385,8 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() =>
-                    setFilters({
-                      gender: 'All',
+                    setFilters((f) => ({
+                      ...f,
                       city: '',
                       religion: 'All',
                       motherTongue: 'All',
@@ -1342,7 +1395,7 @@ export default function App() {
                       minAge: 21,
                       maxAge: 45,
                       verifiedOnly: false,
-                    })
+                    }))
                   }
                   className="mt-5 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1D1D1F] text-white text-xs font-medium hover:bg-[#333336] transition-colors cursor-pointer"
                 >
