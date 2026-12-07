@@ -46,19 +46,8 @@ service cloud.firestore {
     function hasValidDataImageParts(url) {
       let parts = url.split(',');
       return parts.size() == 2
-        && parts[0] in [
-          'data:image/webp;base64',
-          'data:image/jpeg;base64',
-          'data:image/png;base64'
-        ]
+        && parts[0].matches('^data:image/(webp|jpeg|png);base64$')
         && parts[1].size() >= 16;
-    }
-
-    function isValidDataImageUrl(url) {
-      return url is string
-        && url.size() >= 30
-        && url.size() <= 90000
-        && hasValidDataImageParts(url);
     }
 
     function isValidPhotoUrl(url) {
@@ -66,9 +55,9 @@ service cloud.firestore {
         && url.size() <= 90000
         && (
           url == ''
+          || (url.size() >= 30 && hasValidDataImageParts(url))
           || url.matches('^https://[^\\s<>"\'`]+$')
           || url.matches('^/src/assets/[a-zA-Z0-9_./-]+$')
-          || isValidDataImageUrl(url)
         );
     }
 
@@ -77,8 +66,8 @@ service cloud.firestore {
         && url.size() <= 90000
         && (
           url == ''
+          || (url.size() >= 30 && hasValidDataImageParts(url))
           || url.matches('^https://lh3\\.googleusercontent\\.com/[^\\s<>"\'`]+$')
-          || isValidDataImageUrl(url)
         );
     }
 
@@ -102,52 +91,45 @@ service cloud.firestore {
     }
 
     function isValidCompatibility(comp) {
+      let keys = comp.keys();
       return comp is map
-        && comp.keys().size() <= 17
-        && comp.keys().hasOnly([
+        && keys.size() <= 17
+        && keys.hasOnly([
           'astroPreference', 'nakshatra', 'rashi', 'manglik',
           'conflictStyle', 'socialEnergy', 'dailyRhythm', 'lifeBalance',
           'livingSetup', 'elderInvolvement', 'childrenView', 'relocationOpenness', 'traditionStyle',
           'moneyStyle', 'careerExpectation', 'assetPriority', 'weddingOutlook'
         ])
-        && (!('astroPreference' in comp) || comp.astroPreference in ['match_horoscope', 'open'])
-        && (!('nakshatra' in comp) || comp.nakshatra in [
-          'unspecified', 'ashwini', 'bharani', 'krittika', 'rohini', 'mrigashira',
-          'ardra', 'punarvasu', 'pushya', 'ashlesha', 'magha', 'purva_phalguni',
-          'uttara_phalguni', 'hasta', 'chitra', 'swati', 'vishakha', 'anuradha',
-          'jyeshtha', 'mula', 'purva_ashadha', 'uttara_ashadha', 'shravana',
-          'dhanishta', 'shatabhisha', 'purva_bhadrapada', 'uttara_bhadrapada', 'revati'
-        ])
-        && (!('rashi' in comp) || comp.rashi in [
-          'unspecified', 'mesha', 'vrishabha', 'mithuna', 'karka', 'simha', 'kanya',
-          'tula', 'vrishchika', 'dhanu', 'makara', 'kumbha', 'meena'
-        ])
-        && (!('manglik' in comp) || comp.manglik in ['non_manglik', 'anshik', 'manglik', 'unsure'])
-        && (!('conflictStyle' in comp) || comp.conflictStyle in ['calm_dialogue', 'space_first', 'practical_solver', 'warm_expressive'])
-        && (!('socialEnergy' in comp) || comp.socialEnergy in ['homebody', 'balanced_ambivert', 'social_outgoing'])
-        && (!('dailyRhythm' in comp) || comp.dailyRhythm in ['early_mindful', 'balanced_routine', 'night_spontaneous'])
-        && (!('lifeBalance' in comp) || comp.lifeBalance in ['career_duo', 'work_life_blend', 'family_first'])
-        && (!('livingSetup' in comp) || comp.livingSetup in ['nuclear', 'joint', 'separate_nearby'])
-        && (!('elderInvolvement' in comp) || comp.elderInvolvement in ['independent_couple', 'consultative', 'elder_guided'])
-        && (!('childrenView' in comp) || comp.childrenView in ['want_soon', 'open_later', 'prefer_childfree'])
-        && (!('relocationOpenness' in comp) || comp.relocationOpenness in ['open_abroad', 'flexible_india', 'rooted_city'])
-        && (!('traditionStyle' in comp) || comp.traditionStyle in ['traditional', 'festive_modern', 'secular_minimal'])
-        && (!('moneyStyle' in comp) || comp.moneyStyle in ['mindful_saver', 'balanced_enjoy', 'lifestyle_forward'])
-        && (!('careerExpectation' in comp) || comp.careerExpectation in ['dual_income', 'flexible_either', 'primary_provider'])
-        && (!('assetPriority' in comp) || comp.assetPriority in ['own_home_early', 'invest_asset_light', 'co_build_pace'])
-        && (!('weddingOutlook' in comp) || comp.weddingOutlook in ['simple_debt_free', 'moderate_celebration', 'grand_traditional']);
+        && comp.get('astroPreference', 'open').matches('^(match_horoscope|open)$')
+        && comp.get('nakshatra', 'unspecified').matches('^(unspecified|ashwini|bharani|krittika|rohini|mrigashira|ardra|punarvasu|pushya|ashlesha|magha|purva_phalguni|uttara_phalguni|hasta|chitra|swati|vishakha|anuradha|jyeshtha|mula|purva_ashadha|uttara_ashadha|shravana|dhanishta|shatabhisha|purva_bhadrapada|uttara_bhadrapada|revati)$')
+        && comp.get('rashi', 'unspecified').matches('^(unspecified|mesha|vrishabha|mithuna|karka|simha|kanya|tula|vrishchika|dhanu|makara|kumbha|meena)$')
+        && comp.get('manglik', 'unsure').matches('^(non_manglik|anshik|manglik|unsure)$')
+        && comp.get('conflictStyle', 'calm_dialogue').matches('^(calm_dialogue|space_first|practical_solver|warm_expressive)$')
+        && comp.get('socialEnergy', 'homebody').matches('^(homebody|balanced_ambivert|social_outgoing)$')
+        && comp.get('dailyRhythm', 'early_mindful').matches('^(early_mindful|balanced_routine|night_spontaneous)$')
+        && comp.get('lifeBalance', 'work_life_blend').matches('^(career_duo|work_life_blend|family_first)$')
+        && comp.get('livingSetup', 'nuclear').matches('^(nuclear|joint|separate_nearby)$')
+        && comp.get('elderInvolvement', 'consultative').matches('^(independent_couple|consultative|elder_guided)$')
+        && comp.get('childrenView', 'open_later').matches('^(want_soon|open_later|prefer_childfree)$')
+        && comp.get('relocationOpenness', 'flexible_india').matches('^(open_abroad|flexible_india|rooted_city)$')
+        && comp.get('traditionStyle', 'festive_modern').matches('^(traditional|festive_modern|secular_minimal)$')
+        && comp.get('moneyStyle', 'balanced_enjoy').matches('^(mindful_saver|balanced_enjoy|lifestyle_forward)$')
+        && comp.get('careerExpectation', 'dual_income').matches('^(dual_income|flexible_either|primary_provider)$')
+        && comp.get('assetPriority', 'co_build_pace').matches('^(own_home_early|invest_asset_light|co_build_pace)$')
+        && comp.get('weddingOutlook', 'moderate_celebration').matches('^(simple_debt_free|moderate_celebration|grand_traditional)$');
     }
 
     // --- Validation Blueprints ---
     function isValidProfile(data, profileId) {
-      return data.keys().hasAll([
+      let keys = data.keys();
+      return keys.hasAll([
           'uid', 'fullName', 'gender', 'age', 'height', 'city', 'hometown',
           'profession', 'education', 'annualIncome', 'religion', 'motherTongue',
           'community', 'maritalStatus', 'managedBy', 'diet', 'intent', 'bio',
           'photoUrl', 'photoUrl2', 'whatsappEnabled', 'isPublished', 'isVerified',
           'createdAt', 'updatedAt'
         ])
-        && data.keys().hasOnly([
+        && keys.hasOnly([
           'uid', 'fullName', 'gender', 'age', 'height', 'city', 'hometown',
           'profession', 'education', 'annualIncome', 'religion', 'motherTongue',
           'community', 'maritalStatus', 'managedBy', 'diet', 'intent', 'bio',
@@ -155,37 +137,24 @@ service cloud.firestore {
           'compatibility', 'createdAt', 'updatedAt'
         ])
         && (!('compatibility' in data) || isValidCompatibility(data.compatibility))
-        && data.uid is string
         && data.uid == request.auth.uid
         && data.uid == profileId
-        && isValidId(data.uid)
         && isSafeText(data.fullName, 2, 60)
-        && data.gender in ['Bride', 'Groom']
+        && data.gender is string && data.gender.matches('^(Bride|Groom)$')
         && data.age is int && data.age >= 21 && data.age <= 70
         && isSafeText(data.height, 2, 16)
         && isSafeText(data.city, 2, 50)
         && isSafeText(data.hometown, 2, 50)
         && isSafeText(data.profession, 2, 80)
         && isSafeText(data.education, 2, 80)
-        && data.annualIncome in [
-          'Prefer not to say', 'Homemaker / Studying', 'Under ₹5 LPA',
-          '₹5–10 LPA', '₹10–15 LPA', '₹15–20 LPA', '₹20–25 LPA',
-          '₹25–30 LPA', '₹30–35 LPA', '₹35–40 LPA', '₹40–45 LPA',
-          '₹45–50 LPA', '₹50–55 LPA', '₹55–60 LPA', '₹60–65 LPA',
-          '₹65–70 LPA', '₹70–75 LPA', '₹75–80 LPA', '₹80–85 LPA',
-          '₹85–90 LPA', '₹90–95 LPA', '₹95–100 LPA', '₹1 Cr+',
-          '₹10–20 LPA', '₹20–35 LPA', '₹35–50 LPA', '₹50 LPA+'
-        ]
-        && data.religion in ['Hindu', 'Muslim', 'Sikh', 'Christian', 'Jain', 'Buddhist', 'Parsi', 'Other']
-        && data.motherTongue in [
-          'Hindi', 'Punjabi', 'Marathi', 'Gujarati', 'Tamil', 'Telugu',
-          'Kannada', 'Malayalam', 'Bengali', 'Urdu', 'Odia', 'English', 'Other'
-        ]
+        && data.annualIncome is string && data.annualIncome.matches('^(Prefer not to say|Homemaker / Studying|Under ₹5 LPA|₹(5–10|10–15|15–20|20–25|25–30|30–35|35–40|40–45|45–50|50–55|55–60|60–65|65–70|70–75|75–80|80–85|85–90|90–95|95–100|10–20|20–35|35–50) LPA|₹50 LPA\\+|₹1 Cr\\+)$')
+        && data.religion is string && data.religion.matches('^(Hindu|Muslim|Sikh|Christian|Jain|Buddhist|Parsi|Other)$')
+        && data.motherTongue is string && data.motherTongue.matches('^(Hindi|Punjabi|Marathi|Gujarati|Tamil|Telugu|Kannada|Malayalam|Bengali|Urdu|Odia|English|Other)$')
         && isSafeText(data.community, 0, 60)
-        && data.maritalStatus in ['Never Married', 'Divorced', 'Widowed']
-        && data.managedBy in ['Self', 'Parents', 'Sibling', 'Relative']
-        && data.diet in ['Vegetarian', 'Non-Vegetarian', 'Eggetarian', 'Jain']
-        && data.intent in ['Marrying within 6 months', 'Marrying within 1 year', 'Getting to know first']
+        && data.maritalStatus is string && data.maritalStatus.matches('^(Never Married|Divorced|Widowed)$')
+        && data.managedBy is string && data.managedBy.matches('^(Self|Parents|Sibling|Relative)$')
+        && data.diet is string && data.diet.matches('^(Vegetarian|Non-Vegetarian|Eggetarian|Jain)$')
+        && data.intent is string && data.intent.matches('^(Marrying within 6 months|Marrying within 1 year|Getting to know first)$')
         && isSafeText(data.bio, 0, 400)
         && isValidPhotoUrl(data.photoUrl)
         && isValidPhotoUrl(data.photoUrl2)
@@ -195,6 +164,31 @@ service cloud.firestore {
         && data.isVerified == (request.auth.token.email_verified == true)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    function canCreateProfile(inc, profileId) {
+      return isValidProfile(inc, profileId)
+        && isValidUploadPhotoUrl(inc.photoUrl)
+        && isValidUploadPhotoUrl(inc.photoUrl2)
+        && inc.createdAt == request.time
+        && inc.updatedAt == request.time;
+    }
+
+    function canUpdateProfile(inc, cur, profileId) {
+      return isValidProfile(inc, profileId)
+        && (inc.photoUrl == cur.photoUrl || isValidUploadPhotoUrl(inc.photoUrl))
+        && (inc.photoUrl2 == cur.photoUrl2 || isValidUploadPhotoUrl(inc.photoUrl2))
+        && inc.uid == cur.uid
+        && inc.createdAt == cur.createdAt
+        && inc.updatedAt == request.time
+        && request.time >= cur.updatedAt + duration.value(3, 's')
+        && inc.diff(cur).affectedKeys().hasOnly([
+          'fullName', 'gender', 'age', 'height', 'city', 'hometown',
+          'profession', 'education', 'annualIncome', 'religion', 'motherTongue',
+          'community', 'maritalStatus', 'managedBy', 'diet', 'intent',
+          'bio', 'photoUrl', 'photoUrl2', 'whatsappEnabled', 'isPublished',
+          'isVerified', 'compatibility', 'updatedAt'
+        ]);
     }
 
     function isValidPrivateContact(data, profileId) {
@@ -339,29 +333,12 @@ service cloud.firestore {
       allow create: if isVerifiedEmail()
         && isValidId(profileId)
         && isOwner(profileId)
-        && isValidProfile(incoming(), profileId)
-        && isValidUploadPhotoUrl(incoming().photoUrl)
-        && isValidUploadPhotoUrl(incoming().photoUrl2)
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && canCreateProfile(incoming(), profileId);
 
       allow update: if isVerifiedEmail()
         && isValidId(profileId)
         && isOwner(profileId)
-        && isValidProfile(incoming(), profileId)
-        && (incoming().photoUrl == existing().photoUrl || isValidUploadPhotoUrl(incoming().photoUrl))
-        && (incoming().photoUrl2 == existing().photoUrl2 || isValidUploadPhotoUrl(incoming().photoUrl2))
-        && incoming().uid == existing().uid
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
-        && request.time >= existing().updatedAt + duration.value(3, 's')
-        && incoming().diff(existing()).affectedKeys().hasOnly([
-          'fullName', 'gender', 'age', 'height', 'city', 'hometown',
-          'profession', 'education', 'annualIncome', 'religion', 'motherTongue',
-          'community', 'maritalStatus', 'managedBy', 'diet', 'intent',
-          'bio', 'photoUrl', 'photoUrl2', 'whatsappEnabled', 'isPublished',
-          'isVerified', 'compatibility', 'updatedAt'
-        ]);
+        && canUpdateProfile(incoming(), existing(), profileId);
 
       allow delete: if isVerifiedEmail()
         && isValidId(profileId)

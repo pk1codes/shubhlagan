@@ -73,17 +73,6 @@ export const TopBar: React.FC<NavigationProps> = ({
           >
             {t('navBiodata')}
           </button>
-          <button
-            type="button"
-            onClick={() => onSelectTab('terms')}
-            className={`min-h-[44px] px-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
-              activeTab === 'terms'
-                ? 'text-[#1D1D1F] border-[#C81E4A]'
-                : 'text-[#6E6E73] border-transparent hover:text-[#1D1D1F]'
-            }`}
-          >
-            {t('navTerms')}
-          </button>
         </nav>
 
         {/* Zone 3: Language switcher + Primary auth action */}

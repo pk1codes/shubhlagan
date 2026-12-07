@@ -202,6 +202,8 @@ export interface MarriageProfile {
   isVerified: boolean;
   compatibility?: ProfileCompatibility;
   source?: 'member' | 'community';
+  /** Client-only public helpline WhatsApp number for curated sample profiles (never written to Firestore) */
+  conciergeWhatsapp?: string;
   createdAt?: unknown;
   updatedAt?: unknown;
 }

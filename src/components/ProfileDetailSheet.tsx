@@ -573,7 +573,16 @@ export const ProfileDetailSheet: React.FC<ProfileDetailSheetProps> = ({
                   {isShortlisted ? t('savedBtn') : t('shortlistBtn')}
                 </button>
                 <a
-                  href={buildShareWhatsappUrl(`${introMessage}\n\n${buildBiodataShareText(profile, brandName)}`)}
+                  href={
+                    profile.conciergeWhatsapp
+                      ? buildDirectWhatsappUrl(
+                          profile.conciergeWhatsapp,
+                          `${introMessage}\n\n${buildBiodataShareText(profile, brandName)}`
+                        )
+                      : buildShareWhatsappUrl(
+                          `${introMessage}\n\n${buildBiodataShareText(profile, brandName)}`
+                        )
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={handleCommunityWhatsappClick}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  getAdditionalUserInfo,
   onAuthStateChanged,
   signInWithPopup,
   signOut,
@@ -46,6 +47,7 @@ import {
   OperationType,
 } from './lib/firebase';
 import { sanitizeCompatibility } from './lib/compatibility';
+import { trackGoogleAdsSignUpConversion } from './lib/googleAds';
 import {
   consumeRateLimit,
   sanitizePhotoUrl,
@@ -509,7 +511,9 @@ export default function App() {
       return;
     }
     try {
-      await signInWithPopup(auth, googleProvider);
+      const credential = await signInWithPopup(auth, googleProvider);
+      const isNewUser = Boolean(getAdditionalUserInfo(credential)?.isNewUser);
+      trackGoogleAdsSignUpConversion(credential.user.uid, isNewUser);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Sign-in was cancelled.';
       if (!msg.includes('popup-closed-by-user')) {
@@ -564,7 +568,10 @@ export default function App() {
   };
 
   const handleSaveProfile = async (
-    profileData: Omit<MarriageProfile, 'uid' | 'isVerified' | 'source' | 'createdAt' | 'updatedAt'>,
+    profileData: Omit<
+      MarriageProfile,
+      'uid' | 'isVerified' | 'source' | 'conciergeWhatsapp' | 'createdAt' | 'updatedAt'
+    >,
     whatsappNumber: string
   ) => {
     if (!user) return;
@@ -630,6 +637,8 @@ export default function App() {
       }
     }
 
+    const cleanEmail = clampString(user.email || '', 120);
+    let contactNeedsWrite = true;
     if (contactSnap.exists()) {
       const rawContact = contactSnap.data() as Record<string, unknown>;
       const unknownContactKeys = Object.keys(rawContact).filter((k) => !ALLOWED_CONTACT_DOC_KEYS.has(k));
@@ -638,40 +647,49 @@ export default function App() {
       if (unknownContactKeys.length > 0 || !validContactTs || !validContactUid) {
         legacyResetReason += `;contact(unknown=${unknownContactKeys.join('|') || 'none'},ts=${validContactTs},uid=${validContactUid})`;
         await deleteDoc(contactRef);
+      } else if (
+        rawContact.email === cleanEmail &&
+        rawContact.whatsappNumber === whatsappNumber
+      ) {
+        contactNeedsWrite = false;
       }
     }
 
-    const batch = writeBatch(db);
-
-    if (profileExistsClean) {
-      batch.update(profileRef, {
-        ...cleanProfileData,
-        isVerified: !!user.emailVerified,
-        updatedAt: serverTimestamp(),
-      });
-    } else {
-      batch.set(profileRef, {
-        uid: user.uid,
-        ...cleanProfileData,
-        isVerified: !!user.emailVerified,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-
-    batch.set(contactRef, {
-      uid: user.uid,
-      email: clampString(user.email || '', 120),
-      whatsappNumber,
-      updatedAt: serverTimestamp(),
-    });
-
     try {
-      await batch.commit();
+      if (profileExistsClean) {
+        await updateDoc(profileRef, {
+          ...cleanProfileData,
+          isVerified: !!user.emailVerified,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        await setDoc(profileRef, {
+          uid: user.uid,
+          ...cleanProfileData,
+          isVerified: !!user.emailVerified,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
     } catch (error) {
       const baseMsg = error instanceof Error ? error.message : String(error);
-      const diag = `mode=${profileExistsClean ? 'update' : 'create'};compat=${Object.keys(cleanCompatibility || {}).join(',') || 'none'};p1=${cleanProfileData.photoUrl.slice(0, 24)}(${cleanProfileData.photoUrl.length});p2=${cleanProfileData.photoUrl2.slice(0, 24)}(${cleanProfileData.photoUrl2.length});lens=${cleanProfileData.fullName.length}/${cleanProfileData.height.length}/${cleanProfileData.city.length}/${cleanProfileData.hometown.length}/${cleanProfileData.profession.length}/${cleanProfileData.education.length}/${cleanProfileData.community.length}/${cleanProfileData.bio.length};age=${cleanProfileData.age};waOk=${/^\+?[1-9][0-9]{7,18}$/.test(whatsappNumber)};reset=${legacyResetReason}`;
+      const diag = `target=profile;mode=${profileExistsClean ? 'update' : 'create'};compat=${Object.keys(cleanCompatibility || {}).join(',') || 'none'};p1=${cleanProfileData.photoUrl.slice(0, 24)}(${cleanProfileData.photoUrl.length});p2=${cleanProfileData.photoUrl2.slice(0, 24)}(${cleanProfileData.photoUrl2.length});lens=${cleanProfileData.fullName.length}/${cleanProfileData.height.length}/${cleanProfileData.city.length}/${cleanProfileData.hometown.length}/${cleanProfileData.profession.length}/${cleanProfileData.education.length}/${cleanProfileData.community.length}/${cleanProfileData.bio.length};age=${cleanProfileData.age};waOk=${/^\+?[1-9][0-9]{7,18}$/.test(whatsappNumber)};reset=${legacyResetReason}`;
       handleFirestoreError(new Error(`${baseMsg} [${diag}]`), OperationType.WRITE, `profiles/${user.uid}`);
+    }
+
+    if (contactNeedsWrite) {
+      try {
+        await setDoc(contactRef, {
+          uid: user.uid,
+          email: cleanEmail,
+          whatsappNumber,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (error) {
+        const baseMsg = error instanceof Error ? error.message : String(error);
+        const diag = `target=contact;waOk=${/^\+?[1-9][0-9]{7,18}$/.test(whatsappNumber)};reset=${legacyResetReason}`;
+        handleFirestoreError(new Error(`${baseMsg} [${diag}]`), OperationType.WRITE, `profiles/${user.uid}/private/contact`);
+      }
     }
   };
 
@@ -1439,13 +1457,6 @@ export default function App() {
             className="hover:text-[#1D1D1F] hover:underline transition-colors whitespace-nowrap cursor-pointer"
           >
             {t('contactTitle')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowLanguageModal(true)}
-            className="hover:text-[#1D1D1F] hover:underline transition-colors whitespace-nowrap cursor-pointer"
-          >
-            {t('chooseLanguageTitle')}
           </button>
         </nav>
       </footer>

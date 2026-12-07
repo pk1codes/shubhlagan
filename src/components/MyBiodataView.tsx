@@ -44,7 +44,10 @@ interface MyBiodataViewProps {
   connectionAlerts: ConnectionAlertsStateProps;
   onSignIn: () => void;
   onSaveProfile: (
-    profileData: Omit<MarriageProfile, 'uid' | 'isVerified' | 'source' | 'createdAt' | 'updatedAt'>,
+    profileData: Omit<
+      MarriageProfile,
+      'uid' | 'isVerified' | 'source' | 'conciergeWhatsapp' | 'createdAt' | 'updatedAt'
+    >,
     whatsappNumber: string
   ) => Promise<void>;
   onAppealRepublish: () => Promise<void>;

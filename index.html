@@ -31,6 +31,49 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+    <!-- Google Ads base tag (active on live site and Tag Assistant test sessions) -->
+    <script>
+      (function () {
+        try {
+          var host = window.location.hostname || '';
+          var params = new URLSearchParams(window.location.search || '');
+          var isLiveHost =
+            host === 'shubhlagan.web.app' ||
+            host === 'shubhlagan.firebaseapp.com' ||
+            /(^|\.)shubhlagan\.(com|in|org|app)$/i.test(host);
+          if (params.get('gads_debug') === '1') {
+            try {
+              window.sessionStorage.setItem('shubhlagan_gads_debug', '1');
+            } catch (_) {}
+          }
+          var hasSessionDebug = false;
+          try {
+            hasSessionDebug = window.sessionStorage.getItem('shubhlagan_gads_debug') === '1';
+          } catch (_) {}
+          var isTagAssistant =
+            params.has('gtm_debug') ||
+            params.has('gads_debug') ||
+            params.has('tag_debug') ||
+            hasSessionDebug ||
+            (document.referrer && document.referrer.indexOf('tagassistant.google.com') !== -1);
+          if (!isLiveHost && !isTagAssistant) return;
+
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () {
+            window.dataLayer.push(arguments);
+          };
+          window.gtag('js', new Date());
+          window.gtag('config', 'AW-18616054128');
+
+          var script = document.createElement('script');
+          script.async = true;
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=AW-18616054128';
+          document.head.appendChild(script);
+        } catch (_) {
+          // Never block app load if tag initialization fails
+        }
+      })();
+    </script>
   </head>
   <body class="bg-[#FBFBFD] text-[#1D1D1F] antialiased selection:bg-[#C81E4A]/15 selection:text-[#C81E4A]">
     <div id="root"></div>

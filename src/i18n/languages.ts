@@ -184,7 +184,7 @@ const en = {
 
   sampleProfile: 'Sample Profile',
   demoBiodata: 'Demo Biodata',
-  demoBiodataDetail: 'Demo biodata to preview WhatsApp connect',
+  demoBiodataDetail: 'Sample profile · Messages connect to our WhatsApp helpline (+91 77383 38877)',
   yrsLabel: 'yrs',
   yourProfile: 'Your Profile',
   whatsappReady: 'WhatsApp Ready',
@@ -298,7 +298,7 @@ const hi: TranslationDict = {
 
   sampleProfile: 'नमूना प्रोफ़ाइल',
   demoBiodata: 'डेमो बायोडाटा',
-  demoBiodataDetail: 'WhatsApp कनेक्ट देखने के लिए डेमो बायोडाटा',
+  demoBiodataDetail: 'सैंपल प्रोफ़ाइल · संदेश हमारी WhatsApp हेल्पलाइन (+91 77383 38877) से जुड़ते हैं',
   yrsLabel: 'वर्ष',
   yourProfile: 'आपकी प्रोफ़ाइल',
   whatsappReady: 'WhatsApp तैयार',
@@ -409,7 +409,7 @@ const bn: TranslationDict = {
 
   sampleProfile: 'নমুনা প্রোফাইল',
   demoBiodata: 'ডেমো বায়োডাটা',
-  demoBiodataDetail: 'WhatsApp সংযোগ দেখার জন্য ডেমো বায়োডাটা',
+  demoBiodataDetail: 'নমুনা প্রোফাইল · বার্তাগুলি আমাদের WhatsApp হেল্পলাইনে (+91 77383 38877) যুক্ত হয়',
   yrsLabel: 'বছর',
   yourProfile: 'আপনার প্রোফাইল',
   whatsappReady: 'WhatsApp প্রস্তুত',
@@ -520,7 +520,7 @@ const mr: TranslationDict = {
 
   sampleProfile: 'नमुना प्रोफाइल',
   demoBiodata: 'डेमो बायोडाटा',
-  demoBiodataDetail: 'WhatsApp कनेक्ट पाहण्यासाठी डेमो बायोडाटा',
+  demoBiodataDetail: 'नमुना प्रोफाइल · संदेश आमच्या WhatsApp हेल्पलाइनशी (+91 77383 38877) जोडले जातात',
   yrsLabel: 'वर्षे',
   yourProfile: 'तुमची प्रोफाइल',
   whatsappReady: 'WhatsApp तयार',
@@ -631,7 +631,7 @@ const te: TranslationDict = {
 
   sampleProfile: 'నమూనా ప్రొఫైల్',
   demoBiodata: 'డెమో బయోడేటా',
-  demoBiodataDetail: 'WhatsApp కనెక్ట్ చూడటానికి డెమో బయోడేటా',
+  demoBiodataDetail: 'నమూనా ప్రొఫైల్ · సందేశాలు మా WhatsApp హెల్ప్‌లైన్ (+91 77383 38877) కు వెళ్తాయి',
   yrsLabel: 'సం.',
   yourProfile: 'మీ ప్రొఫైల్',
   whatsappReady: 'WhatsApp సిద్ధం',
@@ -742,7 +742,7 @@ const ta: TranslationDict = {
 
   sampleProfile: 'மாதிரி சுயவிவரம்',
   demoBiodata: 'மாதிரி பயோடேட்டா',
-  demoBiodataDetail: 'WhatsApp இணைப்பைப் பார்க்க மாதிரி பயோடேட்டா',
+  demoBiodataDetail: 'மாதிரி சுயவிவரம் · செய்திகள் எங்கள் WhatsApp உதவி எண்ணுடன் (+91 77383 38877) இணையும்',
   yrsLabel: 'வயது',
   yourProfile: 'உங்கள் சுயவிவரம்',
   whatsappReady: 'WhatsApp தயார்',
@@ -853,7 +853,7 @@ const gu: TranslationDict = {
 
   sampleProfile: 'નમૂના પ્રોફાઇલ',
   demoBiodata: 'ડેમો બાયોડેટા',
-  demoBiodataDetail: 'WhatsApp કનેક્ટ જોવા માટે ડેમો બાયોડેટા',
+  demoBiodataDetail: 'નમૂના પ્રોફાઇલ · સંદેશા અમારી WhatsApp હેલ્પલાઇન (+91 77383 38877) સાથે જોડાય છે',
   yrsLabel: 'વર્ષ',
   yourProfile: 'તમારી પ્રોફાઇલ',
   whatsappReady: 'WhatsApp તૈયાર',
@@ -964,7 +964,7 @@ const kn: TranslationDict = {
 
   sampleProfile: 'ಮಾದರಿ ಪ್ರೊಫೈಲ್',
   demoBiodata: 'ಡೆಮೊ ಬಯೋಡೇಟಾ',
-  demoBiodataDetail: 'WhatsApp ಸಂಪರ್ಕ ನೋಡಲು ಡೆಮೊ ಬಯೋಡೇಟಾ',
+  demoBiodataDetail: 'ಮಾದರಿ ಪ್ರೊಫೈಲ್ · ಸಂದೇಶಗಳು ನಮ್ಮ WhatsApp ಸಹಾಯವಾಣಿಗೆ (+91 77383 38877) ಸಂಪರ್ಕಿಸುತ್ತವೆ',
   yrsLabel: 'ವರ್ಷ',
   yourProfile: 'ನಿಮ್ಮ ಪ್ರೊಫೈಲ್',
   whatsappReady: 'WhatsApp ಸಿದ್ಧ',
@@ -1075,7 +1075,7 @@ const ml: TranslationDict = {
 
   sampleProfile: 'സാമ്പിൾ പ്രൊഫൈൽ',
   demoBiodata: 'ഡെമോ ബയോഡാറ്റ',
-  demoBiodataDetail: 'WhatsApp കണക്റ്റ് കാണുന്നതിനുള്ള ഡെമോ ബയോഡാറ്റ',
+  demoBiodataDetail: 'സാമ്പിൾ പ്രൊഫൈൽ · സന്ദേശങ്ങൾ ഞങ്ങളുടെ WhatsApp ഹെൽപ്പ്‌ലൈനിലേക്ക് (+91 77383 38877) എത്തും',
   yrsLabel: 'വയസ്സ്',
   yourProfile: 'നിങ്ങളുടെ പ്രൊഫൈൽ',
   whatsappReady: 'WhatsApp തയ്യാർ',
@@ -1186,7 +1186,7 @@ const pa: TranslationDict = {
 
   sampleProfile: 'ਨਮੂਨਾ ਪ੍ਰੋਫਾਈਲ',
   demoBiodata: 'ਡੈਮੋ ਬਾਇਓਡਾਟਾ',
-  demoBiodataDetail: 'WhatsApp ਕਨੈਕਟ ਦੇਖਣ ਲਈ ਡੈਮੋ ਬਾਇਓਡਾਟਾ',
+  demoBiodataDetail: 'ਨਮੂਨਾ ਪ੍ਰੋਫ਼ਾਈਲ · ਸੁਨੇਹੇ ਸਾਡੀ WhatsApp ਹੈਲਪਲਾਈਨ (+91 77383 38877) ਨਾਲ ਜੁੜਦੇ ਹਨ',
   yrsLabel: 'ਸਾਲ',
   yourProfile: 'ਤੁਹਾਡਾ ਪ੍ਰੋਫਾਈਲ',
   whatsappReady: 'WhatsApp ਤਿਆਰ',
@@ -1297,7 +1297,7 @@ const or: TranslationDict = {
 
   sampleProfile: 'ନମୁନା ପ୍ରୋଫାଇଲ୍',
   demoBiodata: 'ଡେମୋ ବାୟୋଡାଟା',
-  demoBiodataDetail: 'WhatsApp କନେକ୍ଟ ଦେଖିବା ପାଇଁ ଡେମୋ ବାୟୋଡାଟା',
+  demoBiodataDetail: 'ନମୁନା ପ୍ରୋଫାଇଲ୍ · ବାର୍ତ୍ତାଗୁଡ଼ିକ ଆମ WhatsApp ହେଲ୍ପଲାଇନ୍ (+91 77383 38877) ସହ ଯୋଡ଼ି ହୁଏ',
   yrsLabel: 'ବର୍ଷ',
   yourProfile: 'ଆପଣଙ୍କ ପ୍ରୋଫାଇଲ୍',
   whatsappReady: 'WhatsApp ପ୍ରସ୍ତୁତ',
@@ -1408,7 +1408,7 @@ const asDict: TranslationDict = {
 
   sampleProfile: 'নমুনা প্ৰ’ফাইল',
   demoBiodata: 'ডেম’ বায়’ডাটা',
-  demoBiodataDetail: 'WhatsApp সংযোগ চাবলৈ ডেম’ বায়’ডাটা',
+  demoBiodataDetail: 'নমুনা প্ৰ’ফাইল · বাৰ্তাসমূহ আমাৰ WhatsApp হেল্পলাইন (+91 77383 38877) লৈ সংযুক্ত হয়',
   yrsLabel: 'বছৰ',
   yourProfile: 'আপোনাৰ প্ৰ’ফাইল',
   whatsappReady: 'WhatsApp সাজু',
@@ -1519,7 +1519,7 @@ const ur: TranslationDict = {
 
   sampleProfile: 'نمونہ پروفائل',
   demoBiodata: 'ڈیمو بائیوڈیٹا',
-  demoBiodataDetail: 'WhatsApp رابطہ دیکھنے کے لیے ڈیمو بائیوڈیٹا',
+  demoBiodataDetail: 'نمونہ پروفائل · پیغامات ہماری WhatsApp ہیلپ لائن (+91 77383 38877) سے جڑتے ہیں',
   yrsLabel: 'سال',
   yourProfile: 'آپ کا پروفائل',
   whatsappReady: 'WhatsApp تیار',
